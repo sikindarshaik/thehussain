@@ -281,6 +281,10 @@ window.HUSSAIN_SITE_DATA = {
     buttonText: 'Open in Google Maps',
     areas: ['Mudinepalli', 'Gudivada', 'Kaikaluru', 'Eluru', 'Bhimavaram', 'Machilipatnam', 'Vijayawada']
   },
+  muhurtham: {
+    bookedDates: [],
+    customDates: []
+  },
   footer: {
     about: 'South Indian & Andhra hospitality for life’s special occasions.',
     copyright: 'The Hussain — Premium Food, Catering & Event Management. All Rights Reserved.',

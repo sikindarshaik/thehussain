@@ -139,6 +139,8 @@
       nav_about: 'About Us',
       nav_services: 'Services',
       nav_packages: 'Packages',
+      nav_muhurtham: 'Muhurthams',
+      nav_astrology: 'Astrology',
       nav_gallery: 'Gallery',
       nav_contact: 'Contact',
       hero_eyebrow: 'Welcome To',
@@ -171,6 +173,16 @@
       pkg_title: 'Our Event <em>Packages</em>',
       pkg_sub: 'Flexible starting points tailored to your guest count, venue, and preferred Andhra & South Indian menu.',
       gal_label: 'Event Gallery',
+      cal_label: 'Telugu Panchangam',
+      cal_strip: 'Telugu Panchangam <span>•</span> Wedding & Gruhapravesam Muhurthams <span>•</span> Auto-Updated Every Year',
+      cal_title: 'Auspicious <em>Muhurtham</em> Calendar',
+      cal_sub: 'Explore marriage muhurthams, gruhapravesam dates & Andhra festivals for any year — tap any date for full daily Panchangam & booking.',
+      ft_quick: 'Quick Links', ft_services: 'Our Services', ft_contact: 'Contact Us',
+      ft_tagline: 'South Indian & Andhra hospitality for life’s special occasions.',
+      astro_label: 'Vedic Jyotishyam',
+      astro_strip: 'Daily Rasi Phalalu <span>•</span> Janma Nakshatra Finder <span>•</span> 36-Guna Marriage Matching',
+      astro_title: 'South Indian <em>Astrology</em> Guide',
+      astro_sub: 'Daily Rasi Phalalu, Janma Nakshatra Finder, 36-Guna Marriage Matching & live planetary Hora timings for your location.',
       gal_title: 'Glimpses of Our <em>Celebrations</em>',
       gal_sub: 'Scroll through our setups, stages, shamianas, and signature feasts. Click any photo to enlarge.',
       prom_label: 'Our Promise',
@@ -190,11 +202,33 @@
       map_btn: 'Open in Google Maps',
       wa_float: 'WhatsApp Enquiry'
     },
+    hi: {
+      nav_home: 'होम', nav_about: 'हमारे बारे में', nav_services: 'सेवाएं', nav_packages: 'पैकेज', nav_muhurtham: 'मुहूर्त', nav_astrology: 'ज्योतिष', nav_gallery: 'गैलरी', nav_contact: 'संपर्क',
+      cal_label: 'भारतीय पंचांग', cal_title: 'शुभ <em>मुहूर्त</em> कैलेंडर', cal_sub: 'किसी भी वर्ष के विवाह, गृहप्रवेश मुहूर्त और त्यौहार देखें — पूर्ण पंचांग के लिए तिथि पर क्लिक करें।',
+      wa_float: 'व्हाट्सएप पूछताछ'
+    },
+    ta: {
+      nav_home: 'முகப்பு', nav_about: 'எங்களைப் பற்றி', nav_services: 'சேவைகள்', nav_packages: 'தொகுப்புகள்', nav_muhurtham: 'முகூர்த்தம்', nav_astrology: 'ஜோதிடம்', nav_gallery: 'படங்கள்', nav_contact: 'தொடர்பு',
+      cal_label: 'இந்திய பஞ்சாங்கம்', cal_title: 'சுப <em>முகூர்த்த</em> நாட்காட்டி', cal_sub: 'எந்த ஆண்டிற்கும் திருமணம், கிரஹப்பிரவேசம் மற்றும் பண்டிகைகளைப் பாருங்கள்.',
+      wa_float: 'வாட்ஸ்அப்'
+    },
+    kn: {
+      nav_home: 'ಮುಖಪುಟ', nav_about: 'ನಮ್ಮ ಬಗ್ಗೆ', nav_services: 'ಸೇವೆಗಳು', nav_packages: 'ಪ್ಯಾಕೇಜ್', nav_muhurtham: 'ಮುಹೂರ್ತ', nav_astrology: 'ಜ್ಯೋತಿಷ್ಯ', nav_gallery: 'ಗ್ಯಾಲರಿ', nav_contact: 'ಸಂಪರ್ಕ',
+      cal_label: 'ಭಾರತೀಯ ಪಂಚಾಂಗ', cal_title: 'ಶುಭ <em>ಮುಹೂರ್ತ</em> ಕ್ಯಾಲೆಂಡರ್', cal_sub: 'ಯಾವುದೇ ವರ್ಷದ ಮದುವೆ, ಗೃಹಪ್ರವೇಶ ಮತ್ತು ಹಬ್ಬಗಳನ್ನು ನೋಡಿ.',
+      wa_float: 'ವಾಟ್ಸಾಪ್'
+    },
+    ml: {
+      nav_home: 'ഹോം', nav_about: 'ഞങ്ങളെ കുറിച്ച്', nav_services: 'സേവനങ്ങൾ', nav_packages: 'പാക്കേജുകൾ', nav_muhurtham: 'മുഹൂർത്തം', nav_astrology: 'ജ്യോതിഷം', nav_gallery: 'ഗാലറി', nav_contact: 'ബന്ധപ്പെടുക',
+      cal_label: 'ഭാരതീയ പഞ്ചാംഗം', cal_title: 'ശുഭ <em>മുഹൂർത്ത</em> കലണ്ടർ', cal_sub: 'ഏത് വർഷത്തെയും വിവാഹം, ഗൃഹപ്രവേശം, ഉത്സവങ്ങൾ എന്നിവ കാണുക.',
+      wa_float: 'വാട്ട്‌സ്ആപ്പ്'
+    },
     te: {
       nav_home: 'హోమ్',
       nav_about: 'మా గురించి',
       nav_services: 'సేవలు',
       nav_packages: 'ప్యాకేజీలు',
+      nav_muhurtham: 'ముహూర్తాలు',
+      nav_astrology: 'జ్యోతిష్యం',
       nav_gallery: 'గ్యాలరీ',
       nav_contact: 'సంప్రదించండి',
       hero_eyebrow: 'స్వాగతం',
@@ -227,6 +261,16 @@
       pkg_title: 'మా ఈవెంట్ <em>ప్యాకేజీలు</em>',
       pkg_sub: 'మీ అతిథుల సంఖ్య, వేదిక మరియు ఇష్టమైన మెనూ ప్రకారం పూర్తిగా అనుకూలీకరించబడే ప్యాకేజీలు.',
       gal_label: 'ఈవెంట్ గ్యాలరీ',
+      cal_label: 'తెలుగు పంచాంగం',
+      cal_strip: 'తెలుగు పంచాంగం <span>•</span> వివాహ & గృహప్రవేశ ముహూర్తాలు <span>•</span> ప్రతి ఏటా ఆటోమేటిక్ అప్‌డేట్',
+      cal_title: 'శుభ <em>ముహూర్తాల</em> క్యాలెండర్',
+      cal_sub: 'ఏ సంవత్సరానికైనా వివాహ ముహూర్తాలు, గృహప్రవేశ తేదీలు & ఆంధ్ర పండుగలను చూడండి — పూర్తి పంచాంగం కోసం తేదీపై క్లిక్ చేయండి.',
+      ft_quick: 'ముఖ్య లింకులు', ft_services: 'మా సేవలు', ft_contact: 'సంప్రదించండి',
+      ft_tagline: 'జీవితంలోని శుభ సందర్భాలకు దక్షిణ భారత & ఆంధ్ర ఆతిథ్యం.',
+      astro_label: 'వేద జ్యోతిష్యం',
+      astro_strip: 'రోజువారీ రాశి ఫలాలు <span>•</span> జన్మ నక్షత్ర శోధన <span>•</span> 36 గుణాల వివాహ పొంతన',
+      astro_title: 'దక్షిణ భారత <em>జ్యోతిష్య</em> మార్గదర్శి',
+      astro_sub: 'రోజువారీ రాశి ఫలాలు, జన్మ నక్షత్రం, 36 గుణాల వివాహ పొంతన & మీ లొకేషన్ ప్రకారం ప్రత్యక్ష హోరా సమయాలు.',
       gal_title: 'మా వేడుకల <em>దృశ్యాలు</em>',
       gal_sub: 'మా మండపాలు, టెంట్లు, డెకరేషన్ మరియు వంటకాలను చూడండి. పెద్దగా చూడటానికి ఫోటోపై క్లిక్ చేయండి.',
       prom_label: 'మా హామీ',
@@ -258,6 +302,10 @@
     document.querySelectorAll('.lang-btn').forEach((btn) => {
       btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
     });
+    const langSel = document.getElementById('langSelect');
+    if (langSel && langSel.value !== lang) langSel.value = lang;
+    window.HUSSAIN_RENDER_CALENDAR?.();
+    window.HUSSAIN_RENDER_ASTROLOGY?.();
     try {
       localStorage.setItem('hussain_d2_lang', lang);
     } catch { /* ignore storage restrictions */ }
@@ -267,9 +315,15 @@
     btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
   });
 
+  document.getElementById('langSelect')?.addEventListener('change', (e) => {
+    applyLanguage(e.target.value);
+  });
+
   try {
     const savedLang = localStorage.getItem('hussain_d2_lang');
-    if (savedLang === 'te') applyLanguage('te');
+    if (savedLang && ['en', 'te', 'hi', 'ta', 'kn', 'ml'].includes(savedLang)) {
+      applyLanguage(savedLang);
+    }
   } catch { /* ignore */ }
 
   const dateEl = document.getElementById('d2Date');
@@ -277,6 +331,17 @@
     const t = new Date();
     dateEl.min = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
   }
+
+  // Auto-fill booking form when redirected from muhurthams.html ("Book This Date")
+  try {
+    const qs = new URLSearchParams(window.location.search);
+    const preDate = qs.get('date');
+    const preType = qs.get('type');
+    const preNote = qs.get('note');
+    if (preDate && dateEl) dateEl.value = preDate;
+    if (preType && eventSelect) eventSelect.value = preType;
+    if (preNote && msgField) msgField.value = preNote;
+  } catch { /* ignore */ }
 
   const yearEl = document.getElementById('d2Year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());

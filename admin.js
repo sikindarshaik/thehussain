@@ -88,6 +88,7 @@
     stats: 'Stats Band',
     services: 'Services Catalog',
     packages: 'Event Packages',
+    muhurtham: 'Muhurtham Calendar',
     gallery: 'Event Gallery',
     contact: 'Promise & Contact Form',
     map: 'Service Areas & Map'
@@ -558,6 +559,48 @@
         </div>`).join('')}
       <button type="button" class="btn btn--green" style="width:100%" data-add="packages">+ Add Package</button>`,
 
+    muhurtham: () => {
+      if (!config.muhurtham) config.muhurtham = { bookedDates: [], customDates: [] };
+      const booked = (config.muhurtham.bookedDates || []).join('\n');
+      const custom = config.muhurtham.customDates || [];
+      return `
+        <div class="inspector-head"><h2>Muhurtham Calendar</h2><p>Mark booked dates so customers see availability live, or add custom muhurthams, timings &amp; local festivals.</p></div>
+        <div class="card">
+          <div class="card__head"><h3 class="card__title">Booked Dates (YYYY-MM-DD)</h3></div>
+          <div class="field">
+            <label>One date per line (e.g., 2027-05-15)</label>
+            <textarea data-bind-lines="muhurtham.bookedDates" placeholder="2027-05-15&#10;2027-06-14">${esc(booked)}</textarea>
+          </div>
+          <div class="field-row" style="margin-top:0.5rem;">
+            <input type="date" id="quickBookDate" min="1950-01-01" max="2100-12-31">
+            <button type="button" class="btn btn--outline btn--sm" id="addBookedDateBtn">+ Mark Booked</button>
+          </div>
+        </div>
+        ${custom.map((c, i) => `
+          <div class="card">
+            <div class="card__head">
+              <h3 class="card__title">Custom Date ${i + 1}</h3>
+              <button type="button" class="icon-btn icon-btn--del" data-del="customDates" data-idx="${i}">×</button>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Date</label><input type="date" data-bind="muhurtham.customDates.${i}.date" value="${esc(c.date || '2027-05-01')}"></div>
+              <div class="field"><label>Category</label>
+                <select data-bind="muhurtham.customDates.${i}.type">
+                  <option value="marriage" ${c.type === 'marriage' ? 'selected' : ''}>Marriage</option>
+                  <option value="housewarming" ${c.type === 'housewarming' ? 'selected' : ''}>Gruhapravesam</option>
+                  <option value="festival" ${c.type === 'festival' ? 'selected' : ''}>Festival</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field"><label>Title (EN)</label><input type="text" data-bind="muhurtham.customDates.${i}.title" value="${esc(c.title || '')}"></div>
+              <div class="field"><label>Title (తెలుగు)</label><input type="text" data-bind="muhurtham.customDates.${i}.titleTe" value="${esc(c.titleTe || '')}"></div>
+            </div>
+            <div class="field"><label>Timing Note (optional)</label><input type="text" data-bind="muhurtham.customDates.${i}.time" value="${esc(c.time || '')}" placeholder="e.g., 08:30 AM – 10:15 AM"></div>
+          </div>`).join('')}
+        <button type="button" class="btn btn--green" style="width:100%" data-add="customDates">+ Add Custom Muhurtham / Festival</button>`;
+    },
+
     menu: () => `
       <div class="inspector-head"><h2>Sample Menu Card</h2><p>Edit the printable/shareable Veg &amp; Non-Veg menu modal. Put one dish per line inside each category.</p></div>
       <div class="card">
@@ -780,6 +823,7 @@
         const key = btn.dataset.del;
         const idx = Number(btn.dataset.idx);
         if (key === 'menuCats') config.menuCard.categories.splice(idx, 1);
+        else if (key === 'customDates') config.muhurtham.customDates.splice(idx, 1);
         else config[key].splice(idx, 1);
         renderPane();
         pushPreview();
@@ -795,9 +839,27 @@
         else if (key === 'packages') config.packages.push({ name: 'Custom Package', priceLabel: 'Custom Quote', btnText: 'Request Quote', btnStyle: 'btn--green', eventType: 'Wedding', featured: false, ribbon: '', features: ['Feature 1', 'Feature 2'] });
         else if (key === 'menuCats') config.menuCard.categories.push({ title: 'New Category', items: ['Dish 1', 'Dish 2'] });
         else if (key === 'gallery') config.gallery.push({ title: 'New Event Photo', label: 'New Event', image: 'images/party-gala.webp', alt: 'Event showcase photo' });
+        else if (key === 'customDates') {
+          if (!config.muhurtham) config.muhurtham = { bookedDates: [], customDates: [] };
+          config.muhurtham.customDates.push({ date: '2027-05-10', type: 'marriage', title: 'Special Muhurtham', titleTe: 'ప్రత్యేక ముహూర్తం', time: '' });
+        }
         renderPane();
         pushPreview();
       });
+    });
+
+    // Quick-mark booked date button
+    document.getElementById('addBookedDateBtn')?.addEventListener('click', () => {
+      const val = document.getElementById('quickBookDate')?.value;
+      if (!val) return;
+      if (!config.muhurtham) config.muhurtham = { bookedDates: [], customDates: [] };
+      if (!config.muhurtham.bookedDates.includes(val)) {
+        config.muhurtham.bookedDates.push(val);
+        config.muhurtham.bookedDates.sort();
+      }
+      renderPane();
+      pushPreview();
+      toast(`Marked ${val} as Booked on the calendar!`);
     });
 
     // Publish / Backup / Restore / Reset actions

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Telugu Muhurtham &amp; Panchangam Calendar — The Hussain</title>
+  <meta name="description" content="Evergreen South Indian Venkatrama-style Telugu Panchangam &amp; Muhurtham Calendar for past and future years (1950–2100). Automatically calculates Telugu Samvatsaram, festivals, daily Tithi, Nakshatram, Rahu Kalam &amp; Sunrise/Sunset for your live location.">
+  <meta name="theme-color" content="#073822">
+
+  <link rel="icon" type="image/png" href="images/favicon.png">
+  <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+
+  <meta property="og:title" content="2027 Telugu Muhurtham &amp; Panchangam Calendar — The Hussain">
+  <meta property="og:description" content="Full 2027 Telugu wall-calendar style Panchangam with Tithi, Nakshatram, Rahu Kalam, Wedding &amp; Gruhapravesam muhurthams for Mudinepalli, Andhra Pradesh.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="images/south-indian-mandap.webp">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Inline SVG Symbol Sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="visually-hidden" aria-hidden="true">
+    <defs>
+      <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+      <symbol id="i-wa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Top Maroon Announcement Strip + Language Switcher -->
+  <div class="top-strip">
+    <div class="container top-strip__inner">
+      <button type="button" class="top-strip__loc top-strip__loc-btn" id="headerLocBtn" aria-label="Change location for Panchangam">
+        <svg aria-hidden="true"><use href="#i-pin"/></svg>
+        <span id="headerLocLabel">Select Location</span>
+        <span class="top-strip__caret" aria-hidden="true">▾</span>
+      </button>
+      <span class="top-strip__msg" data-i18n="cal_strip">
+        Telugu Panchangam <span>•</span> Wedding &amp; Gruhapravesam Muhurthams <span>•</span> Auto-Updated Every Year
+      </span>
+      <div class="lang-picker">
+        <span class="lang-picker__icon" aria-hidden="true">🌐</span>
+        <select id="langSelect" class="lang-select" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a href="index.html" class="brand" aria-label="The Hussain Home">
+        <picture>
+          <source srcset="images/logo-emblem.webp" type="image/webp">
+          <img src="images/logo-emblem.png" alt="" class="brand__logo" width="349" height="220">
+        </picture>
+        <span class="brand__text">
+          <span class="brand__the">THE</span>
+          <span class="brand__name">HUSSAIN</span>
+          <span class="brand__tag">Premium Food, Catering &amp; Event Management</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html#home" data-i18n="nav_home">Home</a>
+        <a href="index.html#about" data-i18n="nav_about">About Us</a>
+        <a href="index.html#services" data-i18n="nav_services">Services</a>
+        <a href="index.html#packages" data-i18n="nav_packages">Packages</a>
+        <a href="muhurthams.html" class="nav-active" data-i18n="nav_muhurtham">Muhurthams</a>
+        <a href="astrology.html" data-i18n="nav_astrology">Astrology</a>
+        <a href="index.html#gallery" data-i18n="nav_gallery">Gallery</a>
+        <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+      </nav>
+
+      <div class="header-phones">
+        <a href="tel:+919642425999">
+          <svg aria-hidden="true"><use href="#i-phone"/></svg>
+          <span>96424 25999<small>Subhani</small></span>
+        </a>
+        <i aria-hidden="true"></i>
+        <a href="tel:+919052597777">
+          <svg aria-hidden="true"><use href="#i-phone"/></svg>
+          <span>90525 97777<small>Shannu</small></span>
+        </a>
+      </div>
+
+      <button type="button" id="menuToggle" class="menu-toggle" aria-label="Open menu">
+        <svg width="22" height="22" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <dialog id="mobileDrawer" class="mobile-drawer" closedby="any" aria-label="Navigation Menu">
+    <div class="mobile-drawer__head">
+      <strong style="font-family: var(--font-display); color: var(--maroon-800); font-size: 1.1rem;">THE HUSSAIN</strong>
+      <button type="button" id="drawerClose" aria-label="Close menu" style="background: none; border: none; color: var(--maroon-800);">
+        <svg width="22" height="22" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-drawer__nav">
+      <a href="index.html" data-i18n="nav_home">Home</a>
+      <a href="index.html#about" data-i18n="nav_about">About Us</a>
+      <a href="index.html#services" data-i18n="nav_services">Services</a>
+      <a href="index.html#packages" data-i18n="nav_packages">Packages</a>
+      <a href="muhurthams.html" data-i18n="nav_muhurtham" style="color: var(--maroon-800);">Muhurthams</a>
+      <a href="astrology.html" data-i18n="nav_astrology">Astrology</a>
+      <a href="index.html#gallery" data-i18n="nav_gallery">Gallery</a>
+      <a href="index.html#contact" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div style="display: grid; gap: 0.65rem;">
+      <a href="tel:+919642425999" class="btn btn--maroon btn--full">Call Subhani · 96424 25999</a>
+      <a href="tel:+919052597777" class="btn btn--green btn--full">Call Shannu · 90525 97777</a>
+    </div>
+  </dialog>
+
+  <main>
+    <section id="muhurtham" class="section section--cream muhurtham-section">
+      <div class="container">
+        <div class="muhurtham-heading">
+          <div class="muhurtham-heading__text">
+            <span class="section-label" data-i18n="cal_label">Telugu Panchangam</span>
+            <h1 data-i18n="cal_title">Auspicious <em>Muhurtham</em> Calendar</h1>
+          </div>
+          <p data-i18n="cal_sub">Explore marriage muhurthams, gruhapravesam dates &amp; Andhra festivals for any year — tap any date for full daily Panchangam &amp; booking.</p>
+        </div>
+
+        <div id="muhurthamApp"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <picture>
+              <source srcset="images/logo-emblem.webp" type="image/webp">
+              <img src="images/logo-emblem.png" alt="" width="349" height="220">
+            </picture>
+            <div>
+              <strong style="font-family: var(--font-display); font-size: 1.35rem; color: var(--gold-200); display: block; line-height: 1.05;">THE HUSSAIN</strong>
+              <span style="font-size: 0.62rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold-300);">Premium Food, Catering &amp; Event Management</span>
+            </div>
+          </div>
+          <p style="font-size: 0.88rem; max-width: 300px;" data-i18n="ft_tagline">South Indian &amp; Andhra hospitality for life’s special occasions.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="ft_quick">Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+            <li><a href="index.html#about" data-i18n="nav_about">About Us</a></li>
+            <li><a href="index.html#services" data-i18n="nav_services">Services</a></li>
+            <li><a href="index.html#packages" data-i18n="nav_packages">Packages</a></li>
+            <li><a href="muhurthams.html" data-i18n="nav_muhurtham">Muhurthams</a></li>
+            <li><a href="astrology.html" data-i18n="nav_astrology">Astrology</a></li>
+            <li><a href="index.html#contact" data-i18n="nav_contact">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="ft_services">Our Services</h4>
+          <ul class="footer-links">
+            <li><a href="index.html#services">Tents &amp; Shamianas</a></li>
+            <li><a href="index.html#services">Catering Services</a></li>
+            <li><a href="index.html#services">Wedding Events</a></li>
+            <li><a href="index.html#services">Party Events</a></li>
+            <li><a href="index.html#services">Stage &amp; Decoration</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="ft_contact">Contact Us</h4>
+          <ul class="footer-links">
+            <li><a href="tel:+919642425999">Subhani: 96424 25999</a></li>
+            <li><a href="tel:+919052597777">Shannu: 90525 97777</a></li>
+            <li>Mudinepalli, Andhra Pradesh – 521325</li>
+            <li><a href="https://wa.me/919642425999" target="_blank" rel="noopener noreferrer" style="color: var(--gold-300); text-decoration: underline;">Chat on WhatsApp →</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="d2Year">2027</span> The Hussain — Premium Food, Catering &amp; Event Management. All Rights Reserved.</span>
+        <div style="display: flex; align-items: center; gap: 1.15rem;">
+          <a href="admin.html" style="color: rgba(242, 229, 201, 0.72); font-size: 0.76rem; text-decoration: underline;">Admin Studio</a>
+          <a href="#muhurtham" style="color: var(--gold-300); font-weight: 700;">Back to top ↑</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp CTA -->
+  <a href="https://wa.me/919642425999?text=Namaskaram!%20I%20would%20like%20to%20check%20event%20date%20availability%20with%20The%20Hussain." target="_blank" rel="noopener noreferrer" class="whatsapp-float" aria-label="Chat on WhatsApp">
+    <svg aria-hidden="true"><use href="#i-wa"/></svg>
+    <span data-i18n="wa_float">WhatsApp Enquiry</span>
+  </a>
+
+  <script src="site-data.js?v=20270102a" defer></script>
+  <script src="panchangam-engine.js?v=20270102a" defer></script>
+  <script src="main.js?v=20270102a" defer></script>
+  <script src="muhurtham.js?v=20270102a" defer></script>
+</body>
+</html>

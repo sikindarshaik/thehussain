@@ -17,7 +17,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
 
@@ -79,9 +79,16 @@
       <span class="top-strip__msg">
         Premium Catering <span>•</span> Tents <span>•</span> Weddings <span>•</span> Events <span>•</span> Stage &amp; Decoration
       </span>
-      <div class="lang-toggle" role="group" aria-label="Choose language">
-        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
-        <button type="button" class="lang-btn" data-lang="te" aria-pressed="false">తెలుగు</button>
+      <div class="lang-picker">
+        <span class="lang-picker__icon" aria-hidden="true">🌐</span>
+        <select id="langSelect" class="lang-select" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="ml">മലയാളം (Malayalam)</option>
+        </select>
       </div>
     </div>
   </div>
@@ -106,6 +113,8 @@
         <a href="#about" data-i18n="nav_about">About Us</a>
         <a href="#services" data-i18n="nav_services">Services</a>
         <a href="#packages" data-i18n="nav_packages">Packages</a>
+        <a href="muhurthams.html" data-i18n="nav_muhurtham">Muhurthams</a>
+        <a href="astrology.html" data-i18n="nav_astrology">Astrology</a>
         <a href="#gallery" data-i18n="nav_gallery">Gallery</a>
         <a href="#contact" data-i18n="nav_contact">Contact</a>
       </nav>
@@ -141,6 +150,8 @@
       <a href="#about" data-i18n="nav_about">About Us</a>
       <a href="#services" data-i18n="nav_services">Services</a>
       <a href="#packages" data-i18n="nav_packages">Packages</a>
+      <a href="muhurthams.html" data-i18n="nav_muhurtham">Muhurthams</a>
+      <a href="astrology.html" data-i18n="nav_astrology">Astrology</a>
       <a href="#gallery" data-i18n="nav_gallery">Gallery</a>
       <a href="#contact" data-i18n="nav_contact">Contact</a>
     </nav>
@@ -597,6 +608,8 @@
             <li><a href="#about">About Us</a></li>
             <li><a href="#services">Services</a></li>
             <li><a href="#packages">Packages</a></li>
+            <li><a href="muhurthams.html">Muhurthams</a></li>
+            <li><a href="astrology.html">Astrology</a></li>
             <li><a href="#gallery">Gallery</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>

@@ -124,6 +124,7 @@
     }
 
     ensureCustomCssTag(theme.customCss || '');
+    window.HUSSAIN_RENDER_CALENDAR?.();
   };
 
   const applyConfig = (cfg) => {
