@@ -1238,6 +1238,303 @@
     };
   };
 
+  // =========================================================================
+  // #7 Papashamya (South Indian Malefic Dosha Point Balance for Match Making)
+  // Checks Mars, Saturn, Sun, Rahu & Ketu in houses 1, 2, 4, 7, 8, 12 from Lagna/Moon/Venus
+  // =========================================================================
+  const PAPA_WEIGHT = { mars: 2, saturn: 1.5, sun: 1, rahu: 1, ketu: 1 };
+  const PAPA_HOUSES = new Set([1, 2, 4, 7, 8, 12]);
+  const computePapashamya = (chart) => {
+    if (!chart?.bodies) return { total: 0, fromLagna: 0, fromMoon: 0, fromVenus: 0, breakdown: [] };
+    const byId = Object.fromEntries(chart.bodies.map((b) => [b.id, b]));
+    const calcRef = (refId) => {
+      const ref = byId[refId];
+      if (!ref) return 0;
+      let pts = 0;
+      for (const pid of Object.keys(PAPA_WEIGHT)) {
+        const p = byId[pid];
+        if (!p) continue;
+        const h = norm12(p.rashiIdx - ref.rashiIdx) + 1;
+        if (PAPA_HOUSES.has(h)) {
+          // Mild reduction if Mars is in own/exalted sign or house 8/12 weighting
+          const mult = (pid === 'mars' && [0, 7, 9].includes(p.rashiIdx)) ? 0.5 : 1;
+          const hMult = (h === 7 || h === 8) ? 1.25 : 1;
+          pts += PAPA_WEIGHT[pid] * mult * hMult;
+        }
+      }
+      return Math.round(pts * 10) / 10;
+    };
+    const fromLagna = calcRef('lagna');
+    const fromMoon = calcRef('moon');
+    const fromVenus = calcRef('venus');
+    const total = Math.round((fromLagna + fromMoon * 0.5 + fromVenus * 0.5) * 10) / 10;
+    const breakdown = Object.keys(PAPA_WEIGHT).map((pid) => {
+      const p = byId[pid];
+      if (!p) return null;
+      const hL = norm12(p.rashiIdx - byId.lagna.rashiIdx) + 1;
+      const hM = norm12(p.rashiIdx - byId.moon.rashiIdx) + 1;
+      const hV = norm12(p.rashiIdx - byId.venus.rashiIdx) + 1;
+      return { id: pid, en: p.en, te: p.te, hL, hM, hV, hit: PAPA_HOUSES.has(hL) || PAPA_HOUSES.has(hM) };
+    }).filter(Boolean);
+    return { total, fromLagna, fromMoon, fromVenus, breakdown };
+  };
+
+  // =========================================================================
+  // #8 D-1/D-9 Lagna, Karaka (Jupiter/Venus) & 7th House Couple Synergy
+  // =========================================================================
+  const evalCoupleCharts = (brideChart, groomChart, milan, dk, kujaB, kujaG, sandhi, papaB, papaG) => {
+    const getB = (ch, id) => ch?.bodies?.find((x) => x.id === id);
+    const bLag = getB(brideChart, 'lagna'), gLag = getB(groomChart, 'lagna');
+    const bJup = getB(brideChart, 'jupiter'), gVen = getB(groomChart, 'venus');
+    const bMoon = getB(brideChart, 'moon'), gMoon = getB(groomChart, 'moon');
+    const lordIds = ['mars','venus','mercury','moon','sun','mercury','venus','mars','jupiter','saturn','saturn','jupiter'];
+
+    // 7th house lord strength
+    const l7Info = (ch, lag) => {
+      if (!ch || !lag) return { id: 'venus', en: '—', te: '—', house: 0, digKey: 'neutral', digEn: '—', digTe: '—' };
+      const lid = lordIds[norm12(lag.rashiIdx + 6)];
+      const lb = getB(ch, lid);
+      const dig = lb ? getDignity(lid, lb.rashiIdx) : { key: 'neutral', en: '—', te: '—' };
+      return { id: lid, en: lb?.en || '—', te: lb?.te || '—', house: lb?.house || 0, digKey: dig.key, digEn: dig.en, digTe: dig.te };
+    };
+    const bL7 = l7Info(brideChart, bLag);
+    const gL7 = l7Info(groomChart, gLag);
+
+    // Lagna axis & D-9 Moon harmony
+    const lagDist = (bLag && gLag) ? norm12(gLag.rashiIdx - bLag.rashiIdx) + 1 : 0;
+    const lagGood = [1, 3, 5, 7, 9, 11].includes(lagDist);
+    const d9MoonDist = (bMoon && gMoon) ? norm12(gMoon.d9Idx - bMoon.d9Idx) + 1 : 0;
+    const d9Good = [1, 3, 4, 5, 7, 9, 10, 11].includes(d9MoonDist);
+
+    // Karaka dignity (Jupiter for Bride, Venus for Groom)
+    const bJupDig = bJup ? getDignity('jupiter', bJup.rashiIdx) : { key: 'neutral', en: '—', te: '—' };
+    const gVenDig = gVen ? getDignity('venus', gVen.rashiIdx) : { key: 'neutral', en: '—', te: '—' };
+
+    // Papashamya balance (ideal when groom >= bride or within 2.5 pts)
+    const papaDiff = Math.round(((papaG?.total || 0) - (papaB?.total || 0)) * 10) / 10;
+    const papaBalanced = Math.abs(papaDiff) <= 2.5 || papaDiff >= 0;
+
+    // Composite Vivaha Readiness Index (0–100)
+    const gunaNorm = (milan.total / 36) * 40;
+    const porNorm = (dk.score / 10) * 25;
+    const kujaNorm = ((!kujaB.hasDosha && !kujaG.hasDosha) || (kujaB.hasDosha && kujaG.hasDosha)) ? 12 : (kujaB.ownOrExalted || kujaG.ownOrExalted) ? 8 : 4;
+    const papaNorm = papaBalanced ? 10 : 5;
+    const d9Norm = d9Good ? 8 : 4;
+    const sandhiNorm = sandhi?.hasSandhi ? 2 : 5;
+    const index = Math.max(10, Math.min(100, Math.round(gunaNorm + porNorm + kujaNorm + papaNorm + d9Norm + sandhiNorm)));
+
+    return {
+      index,
+      tier: index >= 78 ? 'excellent' : index >= 62 ? 'good' : index >= 45 ? 'mid' : 'low',
+      bL7, gL7,
+      lagDist, lagGood,
+      d9MoonDist, d9Good,
+      bJupDig, gVenDig,
+      papaDiff, papaBalanced
+    };
+  };
+
+  // =========================================================================
+  // #9 Match Incompatibility Remedies, Temple Guide & Name Harmony (Vyavaharika Nama)
+  // =========================================================================
+  const NAME_NUM_MAP = {
+    A:1,I:1,J:1,Q:1,Y:1, B:2,K:2,R:2, C:3,G:3,L:3,S:3, D:4,M:4,T:4,
+    E:5,H:5,N:5,X:5, U:6,V:6,W:6, O:7,Z:7, F:8,P:8
+  };
+  const NAME_FRIENDS = {
+    1: [1,2,3,9], 2: [1,2,3,5], 3: [1,2,3,6,9], 4: [1,5,6,7],
+    5: [1,3,5,6], 6: [3,4,5,6,9], 7: [2,4,6,7], 8: [4,5,6,8], 9: [1,3,6,9]
+  };
+  const NAME_PLANET = {
+    1: ['Sun', 'సూర్యుడు'], 2: ['Moon', 'చంద్రుడు'], 3: ['Jupiter', 'గురువు'],
+    4: ['Rahu', 'రాహువు'], 5: ['Mercury', 'బుధుడు'], 6: ['Venus', 'శుక్రుడు'],
+    7: ['Ketu', 'కేతువు'], 8: ['Saturn', 'శని'], 9: ['Mars', 'కుజుడు']
+  };
+  const calcNameNumber = (rawName) => {
+    const clean = String(rawName || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (!clean) return { raw: 0, root: 0, valid: false };
+    let sum = 0;
+    for (const ch of clean) sum += NAME_NUM_MAP[ch] || 0;
+    let root = sum;
+    while (root > 9) root = String(root).split('').reduce((a, b) => a + Number(b), 0);
+    return { raw: sum, root, valid: true };
+  };
+
+  const evalMatchRemedies = (params) => {
+    const {
+      brideName, groomName, brideNak, groomNak, bridePada, groomPada,
+      milan, dk, kujaB, kujaG, kujaCancelled, nadiCancelled, bhakootCancelled,
+      sandhi, papaBalanced, syn
+    } = params;
+
+    const remedies = [];
+    const temples = new Set();
+    const pushRem = (id, sev, titleEn, titleTe, actionEn, actionTe, whenEn, whenTe) => {
+      remedies.push({ id, sev, titleEn, titleTe, actionEn, actionTe, whenEn, whenTe });
+    };
+
+    // 1. Rajju Dosha (critical in South India)
+    if (dk?.rajjuDosha) {
+      pushRem(
+        'rajju', 'high',
+        'Rajju Dosha Pariharam', 'రజ్జు దోష పరిహారం (చాలా ముఖ్యం)',
+        'Consult an experienced family purohit before fixing the date. Traditional remedies include Maha Mrityunjaya Homam, Shiva–Parvati Kalyanam, and Mangalya Puja with sankalpam.',
+        'వివాహ తేదీ ఖరారు చేసే ముందు అనుభవజ్ఞులైన కుటుంబ పురోహితులను సంప్రదించండి. సంప్రదాయ పరిహారాలు: మహా మృత్యుంజయ హోమం, శివపార్వతుల కళ్యాణం మరియు మాంగల్య పూజ.',
+        'Before Marriage & Annually', 'వివాహానికి ముందు & ప్రతి సంవత్సరం'
+      );
+      temples.add('srikalahasti');
+      temples.add('tirumala');
+    }
+
+    // 2. Nadi Dosha (if uncancelled)
+    if (milan?.nadiDosha && !nadiCancelled) {
+      pushRem(
+        'nadi', 'high',
+        'Nadi Dosha Nivarana', 'నాడి దోష నివారణ',
+        'Perform Nadi Nivarana / Maha Mrityunjaya Japam and donate grains, clothes, or gold coin (Suvarna Danam) to needy families or temple purohits before marriage.',
+        'నాడి నివారణ పూజ / మహా మృత్యుంజయ జపం చేయించి, వివాహానికి ముందు ధాన్యం, వస్త్రాలు లేదా శక్తి మేరకు సువర్ణ దానం చేయండి.',
+        'Before Marriage', 'వివాహానికి ముందు'
+      );
+      temples.add('srikalahasti');
+    }
+
+    // 3. Kuja (Mangal) Dosha (if uncancelled)
+    if ((kujaB?.hasDosha || kujaG?.hasDosha) && !kujaCancelled) {
+      pushRem(
+        'kuja', 'mid',
+        'Kuja (Mangal) Dosha Pariharam', 'కుజ (మంగళ) దోష పరిహారం',
+        'Visit Lord Subrahmanya Swamy or Hanuman shrine on Tuesdays, recite Hanuman Chalisa, donate jaggery & red lentils (kandi pappu). If severe, confirm Kuja Shanti Homam with your purohit (also check Navamsa & age 28+ cancellation).',
+        'మంగళవారం సుబ్రహ్మణ్య స్వామి / హనుమాన్ ఆలయాన్ని దర్శించి హనుమాన్ చాలీసా పఠించండి మరియు బెల్లం, కందిపప్పు దానం చేయండి. దోషం ఎక్కువగా ఉంటే పురోహితుల సూచనతో కుజ శాంతి చేయించుకోండి.',
+        'Tuesdays (11 or 21 weeks)', 'మంగళవారాలు (11 లేదా 21 వారాలు)'
+      );
+      temples.add('mopidevi');
+    }
+
+    // 4. Bhakoot Dosha (if uncancelled)
+    if (milan?.bhakootDosha && !bhakootCancelled) {
+      pushRem(
+        'bhakoot', 'mid',
+        'Bhakoot Dosha Shanti', 'భకూట దోష శాంతి',
+        'Perform Navagraha & Lakshmi–Narayana Pooja focusing on both Rashi lords, and donate yellow sweets or white rice on Thursdays/Fridays to build financial and emotional harmony.',
+        'ఇద్దరి రాశ్యాధిపతులను బలోపేతం చేసేందుకు నవగ్రహ & లక్ష్మీనారాయణ పూజ చేయండి. గురువారం/శుక్రవారం పసుపు మిఠాయి లేదా బియ్యం దానం చేయడం శుభం.',
+        'Thursdays / Fridays', 'గురువారం / శుక్రవారం'
+      );
+      temples.add('kanakadurga');
+    }
+
+    // 5. Gana Mismatch
+    if (milan?.ganaMismatch) {
+      pushRem(
+        'gana', 'mid',
+        'Gana Mismatch Harmony', 'గణ దోష సమన్వయం',
+        'Perform Gana Shanti & Shiva–Parvati Aradhana on Mondays. Practice calm listening and patience during disagreements — strong Navamsa & Graha Maitri easily overcome Gana differences.',
+        'సోమవారం శివపార్వతుల ఆరాధన మరియు గణ శాంతి చేయించండి. విభేదాల సమయంలో ఓపికతో మాట్లాడుకుంటే గణ వ్యత్యాసం తేలిగ్గా తొలగిపోతుంది.',
+        'Mondays / Pradosham', 'సోమవారం / ప్రదోషం'
+      );
+    }
+
+    // 6. Vedha Dosha
+    if (dk?.vedhaDosha) {
+      pushRem(
+        'vedha', 'mid',
+        'Vedha Nakshatra Shanti', 'వేధ నక్షత్ర శాంతి',
+        'Recite Vishnu Sahasranamam on Saturdays or perform simple Nakshatra Shanti archana for both birth stars at your local temple.',
+        'ఇద్దరి జన్మ నక్షత్రాల పేరుతో ఆలయంలో నక్షత్ర శాంతి అర్చన చేయించండి మరియు శనివారం విష్ణు సహస్రనామం పారాయణం చేయండి.',
+        'Birth Star Days', 'జన్మ నక్షత్ర దినాలు'
+      );
+      temples.add('tirumala');
+    }
+
+    // 7. Papashamya Imbalance
+    if (papaBalanced === false) {
+      pushRem(
+        'papashamya', 'mid',
+        'Papashamya Balance Remedy', 'పాపసామ్య సమతుల్యత పరిహారం',
+        'Light a sesame oil lamp at Navagraha/Shani shrine on Saturdays and participate in Annadanam (food charity) together.',
+        'శనివారం నవగ్రహ / శని దేవుని వద్ద నువ్వుల నూనె దీపం వెలిగించి, ఇద్దరూ కలిసి అన్నదానం చేయడం మంచిది.',
+        'Saturdays', 'శనివారాలు'
+      );
+      temples.add('tirumala');
+    }
+
+    // 8. Dasha Sandhi
+    if (sandhi?.hasSandhi) {
+      pushRem(
+        'sandhi', 'mid',
+        'Dasha Sandhi Precaution', 'దశ సంధి శాంతి & జాగ్రత్త',
+        'Perform Rudrabhishekam / Ayush Homam prior to the transition window. Where practical, your purohit may suggest choosing a wedding muhurtham slightly after the Mahadasha shift.',
+        'దశ మారే సమయానికి ముందు రుద్రాభిషేకం / ఆయుష్ హోమం చేయించండి. వీలైతే మహాదశ మార్పు తర్వాత శుభ ముహూర్తం ఎంచుకోవాలని పురోహితులను అడగండి.',
+        'During Sandhi Year', 'దశ సంధి సంవత్సరంలో'
+      );
+    }
+
+    // 9. Overall low score (<18/36 or <6/10 poruthams)
+    if ((milan?.total || 0) < 18 || (dk?.score || 0) < 6) {
+      pushRem(
+        'lowscore', 'high',
+        'Overall Low Compatibility Advice', 'తక్కువ పొంతన — ముఖ్య సూచన',
+        'Do not rely solely on 36 Gunas. Have a senior purohit verify Navamsa (D-9), 7th house strength, longevity (Ayush), and family values before proceeding — and perform Swayamvara Parvati / Lakshmi–Narayana Homam if you proceed.',
+        'కేవలం 36 గుణాలపైనే నిర్ణయం తీసుకోకుండా నవాంశ (D-9), 7వ భావం, ఆయుష్షు మరియు కుటుంబ అవగాహనను సీనియర్ పురోహితులతో పరిశీలించండి. ముందుకు వెళ్తే స్వయంవర పార్వతీ / లక్ష్మీనారాయణ హోమం శుభం.',
+        'Before Final Commitment', 'నిశ్చయతాంబూలానికి ముందు'
+      );
+      temples.add('kanakadurga');
+    }
+
+    // Temple directory (authentic Andhra/Telangana/South Indian shrines)
+    const TEMPLE_BOOK = {
+      srikalahasti: { en: 'Srikalahasti Temple (Rahu–Ketu–Kuja Shanti)', te: 'శ్రీకాళహస్తి ఆలయం (రాహు-కేతు & దోష శాంతి)' },
+      mopidevi:     { en: 'Mopidevi Subrahmanya Swamy (Kuja & Marriage Blessings)', te: 'మోపిదేవి సుబ్రహ్మణ్య స్వామి (కుజ దోష నివారణ)' },
+      kanakadurga:  { en: 'Kanaka Durga Temple, Vijayawada (Family Harmony & Grace)', te: 'విజయవాడ కనకదుర్గమ్మ (కుటుంబ సౌఖ్యం & అనుగ్రహం)' },
+      tirumala:     { en: 'Tirumala Sri Venkateswara Swamy (Overall Shanti & Longevity)', te: 'తిరుమల శ్రీ వేంకటేశ్వర స్వామి (సర్వ దోష శాంతి & ఆయురారోగ్యం)' }
+    };
+    const templeList = (temples.size ? [...temples] : ['tirumala', 'kanakadurga']).map((k) => TEMPLE_BOOK[k]);
+
+    // Name Correction & Vyavaharika Nama (Calling Name) Compatibility
+    const npB = getNakProfile(brideNak);
+    const npG = getNakProfile(groomNak);
+    const bPadaIdx = bridePada >= 1 && bridePada <= 4 ? bridePada - 1 : 0;
+    const gPadaIdx = groomPada >= 1 && groomPada <= 4 ? groomPada - 1 : 0;
+    const numB = calcNameNumber(brideName);
+    const numG = calcNameNumber(groomName);
+    const namesCompatible = (numB.valid && numG.valid)
+      ? (numB.root === numG.root || (NAME_FRIENDS[numB.root] || []).includes(numG.root))
+      : null;
+
+    // Suggest friendly Target Numbers for calling-name / spelling tuning (Chaldean)
+    const targetNums = numG.valid ? (NAME_FRIENDS[numG.root] || [1, 3, 5, 6]).slice(0, 3) : [1, 3, 6];
+    const targetLabelEn = targetNums.map((n) => `${n} (${NAME_PLANET[n][0]})`).join(', ');
+    const targetLabelTe = targetNums.map((n) => `${n} (${NAME_PLANET[n][1]})`).join(', ');
+
+    const nameGuide = {
+      brideNum: numB,
+      groomNum: numG,
+      bridePlanetEn: NAME_PLANET[numB.root]?.[0] || '—',
+      bridePlanetTe: NAME_PLANET[numB.root]?.[1] || '—',
+      groomPlanetEn: NAME_PLANET[numG.root]?.[0] || '—',
+      groomPlanetTe: NAME_PLANET[numG.root]?.[1] || '—',
+      compatible: namesCompatible,
+      // Traditional Pelli Peru (calling name) letters based on Groom's star + Bride's lucky star syllables
+      brideLuckySylEn: npB.syl[bPadaIdx],
+      brideLuckySylTe: npB.sylTe[bPadaIdx],
+      groomLuckySylEn: npG.syl[gPadaIdx],
+      groomLuckySylTe: npG.sylTe[gPadaIdx],
+      pelliPeruLettersEn: [...new Set([npG.syl[0], npG.syl[1], npB.syl[bPadaIdx], 'Sri', 'Lakshmi'])].slice(0, 5),
+      pelliPeruLettersTe: [...new Set([npG.sylTe[0], npG.sylTe[1], npB.sylTe[bPadaIdx], 'శ్రీ', 'లక్ష్మి'])].slice(0, 5),
+      targetLabelEn,
+      targetLabelTe,
+      adviceEn: namesCompatible === false
+        ? `Current spelling vibrations (${numB.root} & ${numG.root}) are slightly contrasting. Remember: changing a name does NOT erase birth-chart doshas (which come from birth time/Moon), but harmonizing a calling name (Vyavaharika Nama) or minor spelling/middle-initial adjustment toward ${targetLabelEn} is traditionally used for smoother everyday communication and Andhra “Pelli Peru” harmony.`
+        : `Name vibrations are already friendly! Changing a name is never required to fix birth-chart doshas, though traditional Andhra/Telugu families sometimes choose an auspicious post-marriage calling name (Pelli Peru) starting with ${npG.syl[0]} / ${npG.syl[1]} or ${npB.syl[bPadaIdx]}.`,
+      adviceTe: namesCompatible === false
+        ? `ప్రస్తుత పేరు సంఖ్యలు (${numB.root} & ${numG.root}) కొంచెం భిన్నంగా ఉన్నాయి. ముఖ్య గమనిక: పేరు మార్చడం వల్ల జన్మ జాతక దోషాలు పోవు — కానీ రోజువారీ పిలుపు పేరు (వ్యవహారిక నామం / పెళ్లి పేరు) ను ${targetLabelTe} సంఖ్యలకు అనుకూలంగా లేదా చిన్న అక్షర మార్పుతో పెట్టుకోవడం శుభకరంగా భావిస్తారు.`
+        : `ఇద్దరి పేరు సంఖ్యలు అనుకూలంగానే ఉన్నాయి! పేరు మార్చాల్సిన అవసరం లేదు — తెలుగు సంప్రదాయం ప్రకారం వివాహం తర్వాత శుభ పిలుపు పేరు (పెళ్లి పేరు) కావాలనుకుంటే ${npG.sylTe[0]} / ${npG.sylTe[1]} / ${npB.sylTe[bPadaIdx]} అక్షరాలతో ప్రారంభించవచ్చు.`
+    };
+
+    const hasMismatch = remedies.length > 0;
+    const severity = remedies.some((r) => r.sev === 'high') ? 'high' : remedies.length ? 'mid' : 'clear';
+    return { hasMismatch, severity, remedies, templeList, nameGuide };
+  };
+
   window.HUSSAIN_VEDIC_ENGINE = {
     VIM_ORDER,
     PLANET_PROFILE,
@@ -1257,7 +1554,11 @@
     computeVargottama,
     computeAspects,
     computePlanetStrength,
+    computePapashamya,
+    evalCoupleCharts,
     evalMatchCancellations,
+    evalMatchRemedies,
+    calcNameNumber,
     getPeriodPhalalu,
     detectYogas,
     detectDoshas,
