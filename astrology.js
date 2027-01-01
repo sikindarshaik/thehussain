@@ -812,6 +812,7 @@
     let rasiPeriod = 'daily'; // 'daily' | 'monthly' | 'yearly'
     let kandayaYear = '2026-27'; // '2026-27' (Sri Parabhava) | '2027-28' (Sri Plavanga)
     let chartStyle = 'south'; // 'north' | 'south' | 'east'
+    let lastMatchDownload = null; // { filename, html } cached when match is accepted
 
     // #8 Saved Family Profiles (localStorage)
     const SAVED_PROFILES_KEY = 'thehussain_saved_charts_v1';
@@ -2170,6 +2171,14 @@
       const papaB = (ve && brideChart) ? ve.computePapashamya(brideChart) : { total: 0, fromLagna: 0, fromMoon: 0, fromVenus: 0, breakdown: [] };
       const papaG = (ve && groomChart) ? ve.computePapashamya(groomChart) : { total: 0, fromLagna: 0, fromMoon: 0, fromVenus: 0, breakdown: [] };
       const syn = ve ? ve.evalCoupleCharts(brideChart, groomChart, m, dk, kujaB, kujaG, sandhi, papaB, papaG) : { index: pct, tier: 'good', bL7: {}, gL7: {}, lagDist: 0, lagGood: true, d9MoonDist: 0, d9Good: true, bJupDig: {}, gVenDig: {}, papaDiff: 0, papaBalanced: true };
+      const decisionObj = ve?.evaluateMatchDecision ? ve.evaluateMatchDecision({
+        milan: m, dk, kujaB, kujaG, kujaCancelled, nadiCancelled, bhakootCancelled,
+        brideChart, groomChart, papaB, papaG, syn
+      }) : { decision: m.total >= 18 && !dk.rajjuDosha ? 'accept' : 'reject', priority: 'normal', reasons: [], strengths: [], headlineEn: '', headlineTe: '', summaryEn: '', summaryTe: '' };
+      const isMatchAccepted = decisionObj.decision === 'accept';
+      const coupleMuh = (isMatchAccepted && ve?.findCoupleMuhurthams)
+        ? ve.findCoupleMuhurthams(engine, brideRashi, brideNak, groomRashi, groomNak, now, activeLocation)
+        : null;
       const bLagObj = brideChart?.bodies?.[0];
       const gLagObj = groomChart?.bodies?.[0];
 
@@ -2226,7 +2235,7 @@
           <small>${k.ownOrExalted ? (lang === 'te' ? `కుజుడు స్వక్షేత్ర/ఉచ్చ స్థితిలో ఉన్నాడు (${k.marsRashiTe})` : `Mars in own/exalted sign (${k.marsRashi})`) : (lang === 'te' ? `కుజుడు ${k.marsRashiTe} లో ఉన్నాడు` : `Mars placed in ${k.marsRashi}`)}</small>
         </div>`;
 
-      return `
+      const matchHtmlOut = `
         <div class="astro-panel match-studio">
           <div class="patrika-cover match-print-cover">
             <span class="patrika-om" aria-hidden="true">ॐ</span>
@@ -2302,6 +2311,128 @@
             </div>
           </div>
 
+          <!-- Strict Unbiased Verdict Gate: Reject if Incompatible, Approve + Muhurthams if Compatible -->
+          <div class="verdict-gate is-${decisionObj.priority}">
+            <div class="verdict-gate__head">
+              <div>
+                <span class="verdict-badge is-${decisionObj.priority}">
+                  ${decisionObj.priority === 'rejected'
+                    ? (lang === 'te' ? '✕ అనుకూలం కాదు' : '✕ NOT COMPATIBLE')
+                    : decisionObj.priority === 'high'
+                      ? (lang === 'te' ? '★ అత్యధిక ప్రాధాన్యత పొంతన' : '★ HIGH PRIORITY MATCH')
+                      : (lang === 'te' ? '✓ అనుకూల పొంతన' : '✓ COMPATIBLE MATCH')}
+                </span>
+                <h3>${lang === 'te' ? decisionObj.headlineTe : decisionObj.headlineEn}</h3>
+              </div>
+              <div class="verdict-score-pill">
+                <strong>${m.total}/36</strong>
+                <small>${dk.score}/10 ${lang === 'te' ? 'పొంతనలు' : 'Poruthams'}</small>
+              </div>
+            </div>
+            <p>${lang === 'te' ? decisionObj.summaryTe : decisionObj.summaryEn}</p>
+            ${decisionObj.priority === 'rejected' ? `
+              <ul class="verdict-reasons">
+                ${decisionObj.reasons.map((rs) => `<li><strong>✕</strong> ${lang === 'te' ? rs.te : rs.en}</li>`).join('')}
+              </ul>
+              <p class="verdict-reject-foot">${lang === 'te'
+                ? 'నిష్పక్షపాత జ్యోతిష్య నిర్ణయం: ప్రధాన దోషాల కారణంగా నిశ్చితార్థం మరియు వివాహ ముహూర్త తేదీలు సూచించబడలేదు. సీనియర్ పురోహితుల సమీక్ష కోసం పూర్తి తిరస్కరణ రిపోర్ట్‌ను డౌన్‌లోడ్ చేసుకోండి.'
+                : 'Unbiased Jyotishyam verdict: Engagement & Marriage muhurtham dates are withheld because critical checks failed. You can still download the complete Rejection Analysis Report below (both Kundalis, scores & exact failure reasons) to share with a senior purohit.'}</p>
+              <div class="verdict-dl-row no-print">
+                <button type="button" id="downloadVivahaBtn" class="btn btn--maroon">⬇ ${lang === 'te' ? 'తిరస్కరణ విశ్లేషణ రిపోర్ట్ డౌన్‌లోడ్ (కుండలులు + సంఖ్యలు)' : 'Download Rejection Report (Both Kundalis + Exact Reasons)'}</button>
+                <button type="button" id="printMatchTopBtn" class="btn btn--outline">${lang === 'te' ? 'PDF సేవ్ / ప్రింట్' : 'Save PDF / Print'}</button>
+              </div>
+            ` : `
+              <div class="verdict-strengths">
+                ${decisionObj.strengths.map((st) => `<span>✓ ${lang === 'te' ? st.te : st.en}</span>`).join('')}
+              </div>
+              <div class="verdict-dl-row no-print">
+                <button type="button" id="downloadVivahaBtn" class="btn btn--maroon">⬇ ${lang === 'te' ? 'పూర్తి వివాహ రిపోర్ట్ డౌన్‌లోడ్ (కుండలులు + పరిహారాలు)' : 'Download Complete Report (Both Kundalis + Pariharams)'}</button>
+                <button type="button" id="printMatchTopBtn" class="btn btn--outline">${lang === 'te' ? 'PDF సేవ్ / ప్రింట్' : 'Save PDF / Print'}</button>
+              </div>
+            `}
+          </div>
+
+          ${(isMatchAccepted && coupleMuh) ? (() => {
+            const topEng = coupleMuh.engagement[0];
+            const topWed = coupleMuh.marriage[0];
+            const bookWaTxt = [
+              `Namaskaram! Our horoscopes MATCHED (${m.total}/36 Gunas, ${dk.score}/10 Poruthams).`,
+              `*Couple:* ${bride.name} & ${groom.name}`,
+              topEng ? `*Engagement:* ${topEng.labelEn} (${topEng.timeWindow})` : '',
+              topWed ? `*Marriage:* ${topWed.labelEn} (${topWed.timeWindow})` : '',
+              '',
+              'Looking to pre-book Event Management, Function Hall/Tents, Stage & Catering early with The Hussain!'
+            ].filter(Boolean).join('\n');
+            const renderMuhCard = (item, typeLabelEn, typeLabelTe, bookType) => {
+              const note = `${bride.name} & ${groom.name} ${bookType} (${item.timeWindow}, ${item.nakEn})`;
+              const bookHref = `index.html?date=${encodeURIComponent(item.key)}&type=${encodeURIComponent(bookType === 'Engagement' ? 'Family Function' : 'Wedding')}&note=${encodeURIComponent(note)}#contact`;
+              return `
+                <article class="cm-card ${item.isHigh ? 'is-high' : ''}">
+                  <div class="cm-card__top">
+                    <span class="cm-type">${lang === 'te' ? typeLabelTe : typeLabelEn}</span>
+                    ${item.isHigh ? `<span class="cm-prio">${lang === 'te' ? '★ అత్యధిక ప్రాధాన్యత' : '★ HIGH PRIORITY'}</span>` : ''}
+                  </div>
+                  <strong>${lang === 'te' ? item.labelTe : item.labelEn}</strong>
+                  <div class="cm-time">⏰ ${lang === 'te' ? 'శుభ సమయం:' : 'Time:'} <b>${item.timeWindow}</b></div>
+                  <small>${lang === 'te' ? `${item.masamTe} · ${item.tithiTe} · ${item.nakTe} · రాహు: ${item.rahuTe}` : `${item.masamEn} · ${item.tithiEn} · ${item.nakEn} · Rahu: ${item.rahuEn}`}</small>
+                  ${item.peakDemand ? `<span class="cm-demand">${lang === 'te' ? 'రద్దీ ఎక్కువ — ముందే బుక్ చేయండి' : 'High Demand Date — Book Early'}</span>` : ''}
+                  <a href="${bookHref}" class="btn btn--green cm-book-btn no-print">${lang === 'te' ? 'ఈ తేదీని బుక్ చేయండి →' : 'Book This Date →'}</a>
+                </article>`;
+            };
+            return `
+              <!-- Early Booking Demand Notification (Event Management, Hall/Tents & Catering) -->
+              <div class="peak-booking-alert">
+                <div class="peak-booking-alert__body">
+                  <span class="peak-tag">${lang === 'te' ? 'ముందస్తు బుకింగ్ హెచ్చరిక' : 'EARLY BOOKING NOTICE'}</span>
+                  <h4>${lang === 'te'
+                    ? 'ఈ శుభ తేదీలలో వివాహాలు & వేడుకలు ఎక్కువ — ఇప్పుడే బుక్ చేసుకోండి!'
+                    : 'Peak Marriage Season Alert — Reserve Event Hall, Tents & Catering Early!'}</h4>
+                  <p>${lang === 'te'
+                    ? `రాబోయే 12 నెలల్లో <strong>${coupleMuh.peakCount} రద్దీ గల శుభ తేదీలు</strong> ఉన్నాయి. ఎక్కువ వివాహాలు మరియు శుభకార్యాలు ఒకే తేదీలలో ఉండటం వల్ల <strong>ఫంక్షన్ హాళ్లు, టెంట్లు / షామియానాలు, స్టేజ్ డెకరేషన్ & క్యాటరింగ్</strong> త్వరగా బుక్ అయిపోతాయి. మీ ఇష్టమైన తేదీ చేజారకుండా ఇప్పుడే ఈవెంట్ మేనేజ్‌మెంట్ రిజర్వ్ చేసుకోండి.`
+                    : `There are <strong>${coupleMuh.peakCount} high-demand auspicious dates</strong> over the next 12 months. Because multiple weddings and family functions fall on the same dates, <strong>function halls, tents & shamianas, stage decor, event management, and catering teams</strong> sell out quickly. Pre-book early to lock in your preferred muhurtham!`}</p>
+                </div>
+                <div class="peak-booking-alert__ctas no-print">
+                  <a href="https://wa.me/${encodeURIComponent(waDigits)}?text=${encodeURIComponent(bookWaTxt)}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp">${lang === 'te' ? 'వాట్సాప్‌లో ప్రీ-బుకింగ్' : 'Pre-Book on WhatsApp'}</a>
+                  <div class="peak-phones">
+                    <a href="tel:+919642425999">📞 Subhani: 96424 25999</a>
+                    <a href="tel:+919052597777">📞 Shannu: 90525 97777</a>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Recommended High-Priority, Engagement & Marriage Dates + Times -->
+              <section class="couple-muh-panel">
+                ${coupleMuh.highPriority.length ? `
+                  <div class="cm-section">
+                    <h4>${lang === 'te' ? '★ అత్యధిక ప్రాధాన్యత గల శుభ ముహూర్తాలు (ఇద్దరికీ ఉత్తమం)' : '★ High-Priority Muhurthams (Best for Both Stars)'}</h4>
+                    <div class="cm-grid cm-grid--top">
+                      ${coupleMuh.highPriority.map((it) => renderMuhCard(it, it.kind === 'marriage' ? 'Marriage (Kalyanam)' : 'Engagement', it.kind === 'marriage' ? 'వివాహం' : 'నిశ్చితార్థం', it.kind === 'marriage' ? 'Marriage' : 'Engagement')).join('')}
+                    </div>
+                  </div>` : ''}
+
+                <div class="cm-section">
+                  <h4>${lang === 'te' ? '💍 నిశ్చితార్థం శుభ తేదీలు & సమయాలు' : '💍 Recommended Engagement Dates & Times'}</h4>
+                  <div class="cm-grid">
+                    ${coupleMuh.engagement.length
+                      ? coupleMuh.engagement.map((it) => renderMuhCard(it, 'Engagement', 'నిశ్చితార్థం', 'Engagement')).join('')
+                      : `<p class="ve-empty">${lang === 'te' ? 'పూర్తి ముహూర్తాల క్యాలెండర్‌లో చూడండి.' : 'Check the full Muhurtham calendar for additional dates.'}</p>`}
+                  </div>
+                </div>
+
+                <div class="cm-section">
+                  <h4>${lang === 'te' ? '🎊 వివాహ (కల్యాణం) శుభ తేదీలు & సమయాలు' : '🎊 Recommended Marriage Dates & Times'}</h4>
+                  <div class="cm-grid">
+                    ${coupleMuh.marriage.length
+                      ? coupleMuh.marriage.map((it) => renderMuhCard(it, 'Marriage (Kalyanam)', 'వివాహం (కల్యాణం)', 'Marriage')).join('')
+                      : `<p class="ve-empty">${lang === 'te' ? 'పూర్తి ముహూర్తాల క్యాలెండర్‌లో చూడండి.' : 'Check the full Muhurtham calendar for additional dates.'}</p>`}
+                  </div>
+                </div>
+                <p class="pp-legend">${lang === 'te'
+                  ? `ఇద్దరి తారాబలం, చంద్రబలం, తిథి & రాహుకాలం మినహాయించి ${activeLocation.label} ఆధారంగా లెక్కించబడింది. తుది వివాహ లగ్నాన్ని మీ కుటుంబ పురోహితులతో నిర్ధారించండి.`
+                  : `Live-computed for ${activeLocation.label} checking dual Tara Bala, Chandrabala, Tithi, Shubha Masam & Hora windows avoiding Rahu Kalam / Yamagandam. Confirm exact Lagnam with your family purohit.`}</p>
+              </section>`;
+          })() : ''}
+
           <!-- Dual Summary Banner -->
           <div class="match-result">
             <div class="match-gauge ${verdict.cls}">
@@ -2336,7 +2467,8 @@
               ${dk.rajjuDosha ? `<p class="match-warn">${lang === 'te' ? 'దక్షిణాది సంప్రదాయంలో రజ్జు పొంతన చాలా ముఖ్యం — పండితులను తప్పక సంప్రదించండి.' : 'Rajju mismatch detected — South Indian tradition advises consulting a qualified pandit.'}</p>` : ''}
               <div class="match-ctas no-print">
                 <a href="muhurthams.html?nak=${brideNak}&rashi=${brideRashi}&type=Wedding" class="btn btn--green">${lang === 'te' ? 'ఈ పొంతనకు వివాహ ముహూర్తాలు →' : 'Matching Wedding Dates →'}</a>
-                <button type="button" id="printMatchReportBtn" class="btn btn--maroon">${lang === 'te' ? 'PDF / ప్రింట్ రిపోర్ట్' : 'Print / Save PDF'}</button>
+                <button type="button" class="btn btn--maroon" data-download-vivaha="1">⬇ ${isMatchAccepted ? (lang === 'te' ? 'పూర్తి రిపోర్ట్ డౌన్‌లోడ్' : 'Download Full Report') : (lang === 'te' ? 'తిరస్కరణ రిపోర్ట్ డౌన్‌లోడ్' : 'Download Rejection Report')}</button>
+                <button type="button" id="printMatchReportBtn" class="btn btn--outline">${lang === 'te' ? 'PDF / ప్రింట్ రిపోర్ట్' : 'Print / Save PDF'}</button>
                 <a href="https://wa.me/${encodeURIComponent(waDigits)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp">${ui.waMatchBtn}</a>
               </div>
             </div>
@@ -2395,6 +2527,33 @@
               </div>
             </div>
             ${renderRegionTabs(lang)}
+          </div>
+
+          <!-- Print-Only Secondary Kundali Pair (so Print/PDF always includes BOTH D-1 & D-9!) -->
+          <div class="print-only-d9">
+            <h4>${lang === 'te' ? (matchChartMode === 'd9' ? 'రాశి చక్రాలు (D-1)' : 'నవాంశ చక్రాలు (D-9)') : (matchChartMode === 'd9' ? 'Rasi Charts (D-1)' : 'Navamsa Charts (D-9)')}</h4>
+            <div class="kundali-grid">
+              <div class="va-chart-col">
+                <div class="va-ribbon">${brideDispName} — ${matchChartMode === 'd9' ? (lang === 'te' ? 'రాశి (D-1)' : 'Rasi (D-1)') : (lang === 'te' ? 'నవాంశ (D-9)' : 'Navamsa (D-9)')}</div>
+                ${renderKundali(brideChart, {
+                  personName: brideDispName,
+                  dateLine: fmtBirthDateLine(bride.dob),
+                  timeLine: fmtBirthTimeLine(bride.tob),
+                  rashiLabel: lang === 'te' ? RASHIS[brideRashi].te : RASHIS[brideRashi].en,
+                  nakLabel: `${lang === 'te' ? engine.NAK_TE[brideNak] : engine.NAK_EN[brideNak]}${brideChart?.moment?.pada ? ` (${lang === 'te' ? 'పా' : 'P'}${brideChart.moment.pada})` : ''}`
+                }, matchChartMode === 'd9' ? 'd1' : 'd9', lang)}
+              </div>
+              <div class="va-chart-col">
+                <div class="va-ribbon is-groom">${groomDispName} — ${matchChartMode === 'd9' ? (lang === 'te' ? 'రాశి (D-1)' : 'Rasi (D-1)') : (lang === 'te' ? 'నవాంశ (D-9)' : 'Navamsa (D-9)')}</div>
+                ${renderKundali(groomChart, {
+                  personName: groomDispName,
+                  dateLine: fmtBirthDateLine(groom.dob),
+                  timeLine: fmtBirthTimeLine(groom.tob),
+                  rashiLabel: lang === 'te' ? RASHIS[groomRashi].te : RASHIS[groomRashi].en,
+                  nakLabel: `${lang === 'te' ? engine.NAK_TE[groomNak] : engine.NAK_EN[groomNak]}${groomChart?.moment?.pada ? ` (${lang === 'te' ? 'పా' : 'P'}${groomChart.moment.pada})` : ''}`
+                }, matchChartMode === 'd9' ? 'd1' : 'd9', lang)}
+              </div>
+            </div>
           </div>
 
           <!-- Kuja Dosha (Manglik) Side-by-Side Check -->
@@ -2631,8 +2790,8 @@
               </div>`;
           })()}
 
-          <!-- Collapsible Planetary Degrees Table (Graha Sthiti) -->
-          <details class="graha-details">
+          <!-- Collapsible Planetary Degrees Table (Graha Sthiti — auto-expanded on print!) -->
+          <details class="graha-details" id="matchGrahaDetails">
             <summary>${lang === 'te' ? 'గ్రహ స్థితి — ఖచ్చితమైన డిగ్రీలు, రాశ్యాధిపతి & నక్షత్రాధిపతి (చూడండి)' : 'View Detailed Planet Positions (Graha Sthiti — R/C, Sign Lord, Degrees, Nak Lord & D-9)'}</summary>
             <h5 style="margin:0.75rem 0 0.25rem;color:var(--maroon-800)">${brideDispName}</h5>
             ${renderPlanetPosTable(brideChart, lang)}
@@ -2643,6 +2802,154 @@
             ${lang === 'te' ? 'ది హుస్సేన్ — ప్రీమియం ఫుడ్, క్యాటరింగ్ & ఈవెంట్ మేనేజ్‌మెంట్ · ముదినేపల్లి, ఆంధ్రప్రదేశ్' : 'The Hussain — Premium Food, Catering & Event Management · Mudinepalli, Andhra Pradesh'}
           </div>
         </div>`;
+
+      // Build standalone complete downloadable HTML report for BOTH Accepted AND Rejected matches!
+      if (brideChart && groomChart) {
+        const bMeta = { personName: brideDispName, dateLine: fmtBirthDateLine(bride.dob), timeLine: fmtBirthTimeLine(bride.tob), rashiLabel: lang === 'te' ? RASHIS[brideRashi].te : RASHIS[brideRashi].en, nakLabel: `${lang === 'te' ? engine.NAK_TE[brideNak] : engine.NAK_EN[brideNak]}${bPadaVal ? ` (${lang === 'te' ? 'పా' : 'P'}${bPadaVal})` : ''}` };
+        const gMeta = { personName: groomDispName, dateLine: fmtBirthDateLine(groom.dob), timeLine: fmtBirthTimeLine(groom.tob), rashiLabel: lang === 'te' ? RASHIS[groomRashi].te : RASHIS[groomRashi].en, nakLabel: `${lang === 'te' ? engine.NAK_TE[groomNak] : engine.NAK_EN[groomNak]}${gPadaVal ? ` (${lang === 'te' ? 'పా' : 'P'}${gPadaVal})` : ''}` };
+        const remD = ve?.evalMatchRemedies ? ve.evalMatchRemedies({
+          brideName: bride.name, groomName: groom.name, brideNak, groomNak, bridePada: bPadaVal, groomPada: gPadaVal,
+          milan: m, dk, kujaB, kujaG, kujaCancelled, nadiCancelled, bhakootCancelled, sandhi, papaBalanced: syn.papaBalanced, syn
+        }) : null;
+        const absBase = `${window.location.origin}${window.location.pathname.replace(/[^/]*$/, '')}`;
+        const fixImg = (h) => String(h || '').replace(/src="images\//g, `src="${absBase}images/`);
+        const safeSlug = (x) => String(x || 'Couple').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'Couple';
+        const muhRow = (it, lbl) => `<tr><td><strong>${lbl}</strong>${it.isHigh ? ' ★' : ''}</td><td>${lang === 'te' ? it.labelTe : it.labelEn}</td><td><strong>${it.timeWindow}</strong></td><td>${lang === 'te' ? `${it.masamTe} · ${it.tithiTe} · ${it.nakTe}` : `${it.masamEn} · ${it.tithiEn} · ${it.nakEn}`}</td></tr>`;
+        const repTitle = isMatchAccepted
+          ? (lang === 'te' ? 'సంపూర్ణ వివాహ పొంతన పత్రిక' : 'Complete Vivaha Patrika — Marriage Report')
+          : (lang === 'te' ? 'పొంతన తిరస్కరణ విశ్లేషణ రిపోర్ట్' : 'Compatibility Rejection & Analysis Report');
+        const repFilePrefix = isMatchAccepted ? 'Vivaha-Patrika' : 'Match-Rejection-Report';
+
+        lastMatchDownload = {
+          filename: `${repFilePrefix}-${safeSlug(bride.name)}-${safeSlug(groom.name)}.html`,
+          html: `<!DOCTYPE html>
+<html lang="${lang}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${repTitle} — ${brideDispName} &amp; ${groomDispName}</title>
+<link rel="stylesheet" href="${absBase}styles.css?v=20270102f">
+<style>
+  body{background:#f8f1e4;color:#2b1b12;font-family:'DM Sans','Noto Sans Telugu',system-ui,sans-serif;margin:0;padding:18px;}
+  .vp-wrap{max-width:980px;margin:0 auto;background:#fffdf8;border:2px solid ${isMatchAccepted ? '#c99d4e' : '#b91c1c'};border-radius:16px;padding:22px;box-shadow:0 8px 30px rgba(88,16,32,.1);}
+  .vp-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed #d6b274;}
+  .vp-bar button{background:#6b1428;color:#fef3c7;border:0;border-radius:999px;padding:9px 18px;font-weight:700;cursor:pointer;}
+  .vp-sec{margin:16px 0;padding:14px;border:1px solid #e5d2ad;border-radius:12px;background:#fff;break-inside:avoid;}
+  .vp-sec.is-reject{border-color:#fca5a5;background:#fff8f8;}
+  .vp-sec h3{margin:0 0 8px;color:#581020;font-size:1.05rem;border-bottom:1px solid #efe0c1;padding-bottom:4px;}
+  .vp-sec.is-reject h3{color:#991b1b;border-bottom-color:#fecaca;}
+  .vp-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;}
+  .vp-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 14px;}
+  .vp-kpi{background:#fff;border:1.5px solid #e0c794;border-radius:10px;padding:10px;text-align:center;}
+  .vp-kpi small{display:block;font-size:.73rem;color:#6b5344;font-weight:700;}
+  .vp-kpi strong{display:block;font-size:1.25rem;color:#581020;margin-top:2px;}
+  .vp-tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+  .vp-tbl th,.vp-tbl td{border:1px solid #e7d7b8;padding:6px 8px;text-align:left;}
+  .vp-tbl th{background:#f8ecd3;color:#581020;}
+  @media(max-width:720px){.vp-grid2,.vp-kpis{grid-template-columns:1fr 1fr;}}
+  @media(max-width:480px){.vp-grid2,.vp-kpis{grid-template-columns:1fr;}}
+  @media print{body{background:#fff;padding:0;}.vp-bar{display:none!important;}.vp-wrap{border:0;box-shadow:none;padding:0;max-width:100%;}}
+</style>
+</head>
+<body>
+<div class="vp-wrap">
+  <div class="vp-bar">
+    <strong>${lang === 'te' ? `ది హుస్సేన్ · ${repTitle}` : `The Hussain · ${repTitle}`}</strong>
+    <button type="button" onclick="window.print()">${lang === 'te' ? 'PDF గా సేవ్ / ప్రింట్' : 'Save as PDF / Print'}</button>
+  </div>
+  <div class="patrika-cover" style="display:block;margin-bottom:14px;${!isMatchAccepted ? 'background:linear-gradient(135deg,#7f1d1d,#450a0a);border-color:#fca5a5;' : ''}">
+    <span class="patrika-om">ॐ</span>
+    <h3>${repTitle}</h3>
+    <p>${brideDispName} (${fmtBirthDateLine(bride.dob)} · ${fmtBirthTimeLine(bride.tob)} · ${bride.loc.label}) ♥ ${groomDispName} (${fmtBirthDateLine(groom.dob)} · ${fmtBirthTimeLine(groom.tob)} · ${groom.loc.label})</p>
+  </div>
+  <div class="verdict-gate is-${decisionObj.priority}" style="margin:0 0 14px;">
+    <span class="verdict-badge is-${decisionObj.priority}">${decisionObj.priority === 'rejected' ? (lang === 'te' ? '✕ అనుకూలం కాదు — తిరస్కరించబడింది' : '✕ NOT COMPATIBLE — REJECTED') : decisionObj.priority === 'high' ? (lang === 'te' ? '★ అత్యధిక ప్రాధాన్యత పొంతన' : '★ HIGH PRIORITY MATCH') : (lang === 'te' ? '✓ అనుకూల పొంతన' : '✓ COMPATIBLE MATCH')}</span>
+    <h3>${lang === 'te' ? decisionObj.headlineTe : decisionObj.headlineEn}</h3>
+    <p>${lang === 'te' ? decisionObj.summaryTe : decisionObj.summaryEn}</p>
+  </div>
+  <div class="vp-kpis">
+    <div class="vp-kpi"><small>${ui.scoreLabel}</small><strong>${m.total} / 36</strong></div>
+    <div class="vp-kpi"><small>${lang === 'te' ? 'దశకూట (10 పొంతనలు)' : '10 Poruthams'}</small><strong>${dk.score} / 10</strong></div>
+    <div class="vp-kpi"><small>${lang === 'te' ? 'వివాహ సూచిక' : 'Vivaha Index'}</small><strong>${syn.index} / 100</strong></div>
+    <div class="vp-kpi"><small>${lang === 'te' ? 'పాపసామ్యం' : 'Papashamya'}</small><strong>${papaB.total} vs ${papaG.total}</strong></div>
+  </div>
+  ${!isMatchAccepted ? `
+  <div class="vp-sec is-reject">
+    <h3>${lang === 'te' ? '✕ ఈ జత వివాహానికి ఎందుకు అనుకూలం కాదు? (స్పష్టమైన కారణాలు)' : '✕ Exact Reasons Why This Match Was Rejected'}</h3>
+    <ol style="margin:0;padding-left:1.25rem;color:#7f1d1d;font-size:.88rem;line-height:1.6;">
+      ${decisionObj.reasons.map((rs) => `<li style="margin-bottom:4px;"><strong>${lang === 'te' ? rs.te : rs.en}</strong></li>`).join('')}
+    </ol>
+    <p style="margin:10px 0 0;font-size:.8rem;color:#7f1d1d;">${lang === 'te' ? 'నిష్పక్షపాత గమనిక: ప్రధాన దోషాల కారణంగా నిశ్చితార్థం మరియు వివాహ ముహూర్త తేదీలు ఈ రిపోర్ట్‌లో ఇవ్వబడలేదు.' : 'Unbiased verdict note: Engagement & Marriage muhurtham dates are intentionally omitted because critical compatibility checks failed.'}</p>
+  </div>` : ''}
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? 'రాశి కుండలి చక్రాలు (D-1)' : 'Both Birth Kundali Charts — Rasi (D-1)'}</h3>
+    <div class="vp-grid2">
+      <div><div class="va-ribbon">${brideDispName} — D-1</div>${fixImg(renderKundali(brideChart, bMeta, 'd1', lang))}</div>
+      <div><div class="va-ribbon is-groom">${groomDispName} — D-1</div>${fixImg(renderKundali(groomChart, gMeta, 'd1', lang))}</div>
+    </div>
+  </div>
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? 'నవాంశ చక్రాలు (D-9)' : 'Both Navamsa Charts — (D-9)'}</h3>
+    <div class="vp-grid2">
+      <div><div class="va-ribbon">${brideDispName} — D-9</div>${fixImg(renderKundali(brideChart, bMeta, 'd9', lang))}</div>
+      <div><div class="va-ribbon is-groom">${groomDispName} — D-9</div>${fixImg(renderKundali(groomChart, gMeta, 'd9', lang))}</div>
+    </div>
+  </div>
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? `${brideDispName} — గ్రహ స్థితి పట్టిక` : `${brideDispName} — Planetary Positions (Graha Sthiti)`}</h3>
+    ${renderPlanetPosTable(brideChart, lang)}
+  </div>
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? `${groomDispName} — గ్రహ స్థితి పట్టిక` : `${groomDispName} — Planetary Positions (Graha Sthiti)`}</h3>
+    ${renderPlanetPosTable(groomChart, lang)}
+  </div>
+  ${(isMatchAccepted && coupleMuh) ? `
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? '💍 నిశ్చితార్థం & వివాహ శుభ ముహూర్తాలు' : '💍 Engagement, Marriage & High-Priority Muhurthams'}</h3>
+    <table class="vp-tbl">
+      <thead><tr><th>${lang === 'te' ? 'కార్యక్రమం' : 'Event'}</th><th>${lang === 'te' ? 'తేదీ' : 'Date'}</th><th>${lang === 'te' ? 'శుభ సమయం' : 'Time Window'}</th><th>${lang === 'te' ? 'పంచాంగం' : 'Panchangam'}</th></tr></thead>
+      <tbody>
+        ${coupleMuh.engagement.map((it) => muhRow(it, lang === 'te' ? 'నిశ్చితార్థం' : 'Engagement')).join('')}
+        ${coupleMuh.marriage.map((it) => muhRow(it, lang === 'te' ? 'వివాహం' : 'Marriage')).join('')}
+      </tbody>
+    </table>
+    <p style="margin:10px 0 0;font-size:.82rem;color:#7f1d1d;"><strong>${lang === 'te' ? 'ముందస్తు బుకింగ్ హెచ్చరిక:' : 'Early Booking Notice:'}</strong> ${lang === 'te' ? `రాబోయే 12 నెలల్లో ${coupleMuh.peakCount} రద్దీ గల శుభ తేదీలు ఉన్నాయి — ఫంక్షన్ హాల్, టెంట్లు/షామియానాలు, ఈవెంట్ మేనేజ్‌మెంట్ & క్యాటరింగ్ ముందే బుక్ చేయండి. (సుభాని: 96424 25999 · షన్ను: 90525 97777)` : `${coupleMuh.peakCount} high-demand auspicious dates fall over the next 12 months — pre-book your Event Management, Function Hall, Tents/Shamianas & Catering early! (Subhani: 96424 25999 · Shannu: 90525 97777)`}</p>
+  </div>` : ''}
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? 'కుజ దోషం, పాపసామ్యం & దశకూట (10 పొంతనలు)' : 'Kuja Dosha, Papashamya & Dashakoota (10 Poruthams)'}</h3>
+    <p style="margin:0 0 8px;font-size:.84rem;"><strong>${lang === 'te' ? 'కుజ దోషం:' : 'Kuja Dosha:'}</strong> ${brideDispName} (${lang === 'te' ? `లగ్న:${kujaB.hL}H చంద్ర:${kujaB.hM}H శుక్ర:${kujaB.hV}H` : `L:${kujaB.hL}H M:${kujaB.hM}H V:${kujaB.hV}H`} — ${kujaB.hasDosha ? (lang === 'te' ? 'ఉంది' : 'Present') : (lang === 'te' ? 'లేదు' : 'Clear')}) · ${groomDispName} (${lang === 'te' ? `లగ్న:${kujaG.hL}H చంద్ర:${kujaG.hM}H శుక్ర:${kujaG.hV}H` : `L:${kujaG.hL}H M:${kujaG.hM}H V:${kujaG.hV}H`} — ${kujaG.hasDosha ? (lang === 'te' ? 'ఉంది' : 'Present') : (lang === 'te' ? 'లేదు' : 'Clear')})</p>
+    <p style="margin:0 0 8px;font-size:.84rem;"><strong>${lang === 'te' ? 'పాపసామ్యం:' : 'Papashamya:'}</strong> ${brideDispName}: <b>${papaB.total}</b> (L:${papaB.fromLagna} M:${papaB.fromMoon} V:${papaB.fromVenus}) · ${groomDispName}: <b>${papaG.total}</b> (L:${papaG.fromLagna} M:${papaG.fromMoon} V:${papaG.fromVenus}) — <strong>${syn.papaBalanced ? (lang === 'te' ? 'సమన్వయం ✓' : 'Balanced ✓') : (lang === 'te' ? 'అసమతుల్యత / పరిశీలన' : 'Imbalance / Review')}</strong></p>
+    <table class="vp-tbl"><thead><tr><th>${lang === 'te' ? 'పొంతన' : 'Porutham'}</th><th>${lang === 'te' ? 'స్థితి' : 'Status'}</th><th>${lang === 'te' ? 'వివరం' : 'Details'}</th></tr></thead>
+      <tbody>${dk.items.map((it) => `<tr><td><strong>${it.name}</strong></td><td>${it.ok ? '✓' : '✕'}</td><td>${it.note}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>
+  <div class="vp-sec">
+    <h3>${lang === 'te' ? 'అష్టకూట గుణ మేళనం (36 గుణాలు)' : 'Ashtakoota Gun Milan (36 Points)'}</h3>
+    <table class="vp-tbl"><thead><tr><th>${ui.koota}</th><th>${ui.brideVal}</th><th>${ui.groomVal}</th><th>${ui.points}</th><th>${ui.meaning}</th></tr></thead>
+      <tbody>${m.rows.map((r) => `<tr><td><strong>${r.name}</strong></td><td>${r.b}</td><td>${r.g}</td><td><strong>${r.pts}/${r.max}</strong></td><td>${r.note}</td></tr>`).join('')}</tbody>
+    </table>
+  </div>
+  ${remD ? `
+  <div class="vp-sec">
+    <h3>${isMatchAccepted ? (lang === 'te' ? 'పరిహారాలు, ఆలయ దర్శనం & నామ సూచనలు (వ్యవహారిక నామం)' : 'Pariharams, Remedies, Temples & Name Harmony Guide') : (lang === 'te' ? 'సీనియర్ పురోహితుల సమీక్షకు సూచనలు & పరిహార వివరాలు' : 'Reference Remedies & Senior Purohit Consultation Notes')}</h3>
+    ${remD.remedies.length
+      ? `<ul>${remD.remedies.map((r) => `<li style="margin-bottom:6px;font-size:.84rem;"><strong>${lang === 'te' ? r.titleTe : r.titleEn}</strong> (${lang === 'te' ? r.whenTe : r.whenEn}): ${lang === 'te' ? r.actionTe : r.actionEn}</li>`).join('')}</ul>`
+      : `<p style="font-size:.85rem;color:#065f46;">${lang === 'te' ? 'ప్రధాన దోషాలు ఏవీ లేవు — అదనపు శుభం కోసం దిగువ నామ సూచనలు & ఆలయ దర్శనం పరిశీలించండి.' : 'No major uncancelled doshas detected — blessings & calling-name guide below.'}</p>`}
+    <p style="font-size:.84rem;margin:8px 0 4px;"><strong>${lang === 'te' ? 'పెళ్లి పేరు అక్షరాలు:' : 'Calling-Name Letters (Pelli Peru):'}</strong> ${(lang === 'te' ? remD.nameGuide.pelliPeruLettersTe : remD.nameGuide.pelliPeruLettersEn).join(' · ')} — ${lang === 'te' ? remD.nameGuide.adviceTe : remD.nameGuide.adviceEn}</p>
+    <p style="font-size:.84rem;margin:6px 0 0;"><strong>${lang === 'te' ? 'పుణ్యక్షేత్రాలు:' : 'Recommended Temples:'}</strong> ${remD.templeList.map((t) => lang === 'te' ? t.te : t.en).join(' · ')}</p>
+  </div>` : ''}
+  <div class="patrika-footer">
+    ${lang === 'te' ? 'ది హుస్సేన్ — ప్రీమియం ఫుడ్, క్యాటరింగ్ & ఈవెంట్ మేనేజ్‌మెంట్ · ముదినేపల్లి, ఆంధ్రప్రదేశ్ – 521325 · సుభాని: 96424 25999 · షన్ను: 90525 97777' : 'The Hussain — Premium Food, Catering & Event Management · Mudinepalli, Andhra Pradesh – 521325 · Subhani: 96424 25999 · Shannu: 90525 97777'}
+  </div>
+</div>
+</body>
+</html>`
+        };
+      } else {
+        lastMatchDownload = null;
+      }
+
+      return matchHtmlOut;
     };
 
     const renderHoraTab = (todayDay, hora, lang, ui) => {
@@ -2883,9 +3190,33 @@
         });
       });
 
-      mount.querySelector('#printMatchReportBtn')?.addEventListener('click', () => {
+      const triggerMatchPrint = () => {
+        const det = mount.querySelector('#matchGrahaDetails');
+        const wasOpen = det?.open;
+        if (det) det.open = true;
         window.print();
-      });
+        if (det && !wasOpen) setTimeout(() => { det.open = false; }, 600);
+      };
+      const triggerMatchDownload = () => {
+        if (!lastMatchDownload) return;
+        try {
+          const blob = new Blob([lastMatchDownload.html], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = lastMatchDownload.filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        } catch {
+          triggerMatchPrint();
+        }
+      };
+      mount.querySelector('#printMatchReportBtn')?.addEventListener('click', triggerMatchPrint);
+      mount.querySelector('#printMatchTopBtn')?.addEventListener('click', triggerMatchPrint);
+      mount.querySelector('#downloadVivahaBtn')?.addEventListener('click', triggerMatchDownload);
+      mount.querySelectorAll('[data-download-vivaha]').forEach((btn) => btn.addEventListener('click', triggerMatchDownload));
       mount.querySelector('#swapCoupleBtn')?.addEventListener('click', () => {
         const tmp = bride; bride = groom; groom = tmp;
         const tmpC = brideChart; brideChart = groomChart; groomChart = tmpC;

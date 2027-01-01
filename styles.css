@@ -6730,3 +6730,222 @@ button.ve-dasha-row.is-picked {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Strict Unbiased Match Verdict, Engagement/Marriage Muhurtham Cards &
+   Peak Wedding Season Early Booking Alert
+   ========================================================================== */
+.verdict-gate {
+  margin: 0.85rem 0;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  border: 2px solid #d1d5db;
+  background: #fffdf8;
+}
+.verdict-gate.is-rejected {
+  background: linear-gradient(135deg, #fff5f5, #fef2f2);
+  border-color: #b91c1c;
+}
+.verdict-gate.is-high {
+  background: linear-gradient(135deg, #ecfdf5, #fffbeb);
+  border-color: #059669;
+}
+.verdict-gate.is-normal {
+  background: linear-gradient(135deg, #f0fdf4, #fffdf8);
+  border-color: #16a34a;
+}
+.verdict-gate__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.verdict-badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  margin-bottom: 0.3rem;
+}
+.verdict-badge.is-rejected { background: #b91c1c; color: #fff; }
+.verdict-badge.is-high { background: linear-gradient(135deg, #b45309, #059669); color: #fff; }
+.verdict-badge.is-normal { background: #15803d; color: #fff; }
+.verdict-gate h3 { margin: 0; font-size: 1.2rem; color: #450a0a; }
+.verdict-gate.is-high h3, .verdict-gate.is-normal h3 { color: #064e3b; }
+.verdict-score-pill {
+  text-align: center;
+  padding: 0.42rem 0.85rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid #d6c39c;
+  min-width: 105px;
+}
+.verdict-score-pill strong { display: block; font-size: 1.2rem; color: #581020; line-height: 1.1; }
+.verdict-score-pill small { font-size: 0.72rem; color: #6b5344; font-weight: 700; }
+.verdict-gate > p { margin: 0.45rem 0 0; font-size: 0.88rem; color: #3c2a1e; line-height: 1.48; }
+.verdict-reasons {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.verdict-reasons li {
+  padding: 0.42rem 0.68rem;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #fecaca;
+  color: #7f1d1d;
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+.verdict-reject-foot {
+  margin-top: 0.55rem !important;
+  font-size: 0.79rem !important;
+  color: #7f1d1d !important;
+  font-style: italic;
+}
+.verdict-strengths {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.6rem;
+}
+.verdict-strengths span {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #065f46;
+  background: #d1fae5;
+  border-radius: 999px;
+  padding: 0.2rem 0.62rem;
+}
+
+/* Peak Wedding Season Early Booking Alert */
+.peak-booking-alert {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 0.85rem 0;
+  padding: 0.95rem 1.1rem;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #581020, #7f1d1d);
+  color: #fef3c7;
+  border: 2px solid #d4a44d;
+}
+.peak-booking-alert__body { flex: 1 1 320px; }
+.peak-tag {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  background: #f59e0b;
+  color: #451a03;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  margin-bottom: 0.3rem;
+}
+.peak-booking-alert h4 { margin: 0 0 0.25rem; color: #fef3c7; font-size: 1.05rem; }
+.peak-booking-alert p { margin: 0; font-size: 0.84rem; color: #fde68a; line-height: 1.48; }
+.peak-booking-alert p strong { color: #fff; }
+.peak-booking-alert__ctas { display: grid; gap: 0.45rem; justify-items: stretch; min-width: 210px; }
+.peak-phones { display: grid; gap: 0.22rem; text-align: center; }
+.peak-phones a { color: #fef3c7; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+.peak-phones a:hover { text-decoration: underline; }
+
+/* Couple Muhurtham Cards */
+.couple-muh-panel {
+  padding: 0.95rem;
+  margin-bottom: 0.9rem;
+  border-radius: 14px;
+  background: #fdf8ee;
+  border: 1.5px solid #dec390;
+}
+.cm-section + .cm-section { margin-top: 0.95rem; }
+.cm-section h4 { margin: 0 0 0.55rem; color: #581020; font-size: 0.98rem; }
+.cm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+  gap: 0.65rem;
+}
+.cm-card {
+  display: grid;
+  gap: 0.28rem;
+  padding: 0.72rem 0.82rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid #e2cfa8;
+}
+.cm-card.is-high {
+  background: linear-gradient(180deg, #fffbeb, #fff);
+  border-color: #d97706;
+  box-shadow: 0 3px 12px rgba(180, 83, 9, 0.12);
+}
+.cm-card__top { display: flex; justify-content: space-between; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+.cm-type { font-size: 0.72rem; font-weight: 800; color: #6b1428; text-transform: uppercase; letter-spacing: 0.04em; }
+.cm-prio {
+  font-size: 0.66rem;
+  font-weight: 800;
+  background: #f59e0b;
+  color: #451a03;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+}
+.cm-card strong { font-size: 0.93rem; color: #3c0a16; }
+.cm-time { font-size: 0.8rem; color: #065f46; }
+.cm-card small { font-size: 0.74rem; color: #6b5344; line-height: 1.35; }
+.cm-demand {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #991b1b;
+  background: #fee2e2;
+  border-radius: 6px;
+  padding: 0.15rem 0.45rem;
+  width: fit-content;
+}
+.cm-book-btn {
+  margin-top: 0.25rem;
+  min-height: 34px !important;
+  padding: 0.35rem 0.7rem !important;
+  font-size: 0.78rem !important;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .peak-booking-alert__ctas { width: 100%; }
+  .verdict-score-pill { width: 100%; text-align: left; display: flex; align-items: baseline; justify-content: space-between; }
+}
+
+/* Complete Downloadable Vivaha Patrika & Print-Only D-9 Block */
+.verdict-dl-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.print-only-d9 {
+  display: none;
+  margin: 0.85rem 0;
+}
+.print-only-d9 h4 {
+  margin: 0 0 0.5rem;
+  color: #581020;
+  font-size: 1rem;
+}
+@media print {
+  .print-only-d9 {
+    display: block !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  #matchGrahaDetails {
+    display: block !important;
+  }
+  #matchGrahaDetails > *:not(summary) {
+    display: block !important;
+  }
+}

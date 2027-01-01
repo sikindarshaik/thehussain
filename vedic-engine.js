@@ -1535,6 +1535,224 @@
     return { hasMismatch, severity, remedies, templeList, nameGuide };
   };
 
+  // =========================================================================
+  // #10 Strict Unbiased Match Decision (Reject if Incompatible — Zero Bias!)
+  // =========================================================================
+  const evaluateMatchDecision = (params) => {
+    const {
+      milan, dk, kujaB, kujaG, kujaCancelled, nadiCancelled, bhakootCancelled,
+      brideChart, groomChart, papaB, papaG, syn
+    } = params;
+    const reasons = [];
+    const addReason = (id, en, te) => reasons.push({ id, en, te });
+
+    // Check Jupiter mitigation on single-sided Kuja Dosha
+    const hasJupMitigation = (ch) => {
+      if (!ch?.bodies) return false;
+      const j = ch.bodies.find((x) => x.id === 'jupiter');
+      const m = ch.bodies.find((x) => x.id === 'mars');
+      if (!j || !m) return false;
+      return [1, 5, 7, 9].includes(norm12(m.rashiIdx - j.rashiIdx) + 1);
+    };
+    const kujaSingleUnmitigated = (kujaB?.hasDosha !== kujaG?.hasDosha) && !kujaCancelled
+      && !(kujaB?.hasDosha && (kujaB?.ownOrExalted || hasJupMitigation(brideChart)))
+      && !(kujaG?.hasDosha && (kujaG?.ownOrExalted || hasJupMitigation(groomChart)));
+
+    if ((milan?.total || 0) < 18) {
+      addReason('low_guna', `Ashtakoota score is only ${milan.total}/36 (minimum 18/36 required classically).`, `అష్టకూట స్కోర్ కేవలం ${milan.total}/36 మాత్రమే (కనీసం 18/36 అవసరం).`);
+    }
+    if (dk?.rajjuDosha) {
+      addReason('rajju', 'Rajju Dosha present (same Rajju group) — major South Indian rejection factor.', 'రజ్జు దోషం ఉంది (ఒకే రజ్జు వర్గం) — దక్షిణ భారత సంప్రదాయంలో ఇది ప్రధాన తిరస్కరణ కారణం.');
+    }
+    if (milan?.nadiDosha && !nadiCancelled) {
+      addReason('nadi', 'Uncancelled Nadi Dosha (same Nadi with no classical exception).', 'రద్దు కాని నాడి దోషం ఉంది (ఒకే నాడి, శాస్త్ర రద్దు వర్తించలేదు).');
+    }
+    if (kujaSingleUnmitigated) {
+      addReason('kuja', 'Uncancelled single-sided Kuja (Mangal) Dosha without Mars dignity or Jupiter mitigation.', 'ఒకరికే రద్దు కాని కుజ దోషం ఉంది (స్వక్షేత్రం/ఉచ్చ లేదా గురు దృష్టి సమన్వయం లేదు).');
+    }
+    if ((dk?.score || 0) < 5) {
+      addReason('low_porutham', `Dashakoota is only ${dk.score}/10 Poruthams (minimum 5/10 required).`, `దశకూట పొంతనలు కేవలం ${dk.score}/10 మాత్రమే (కనీసం 5/10 అవసరం).`);
+    }
+    const papaGap = (papaG?.total || 0) - (papaB?.total || 0);
+    if (papaGap < -4.0) {
+      addReason('papashamya', `Severe Papashamya imbalance (Bride ${papaB.total} vs Groom ${papaG.total} malefic points).`, `తీవ్ర పాపసామ్య అసమతుల్యత (వధువు ${papaB.total} vs వరుడు ${papaG.total} దోష బిందువులు).`);
+    }
+
+    // Reject if ANY major hard disqualifier fails (zero sugar-coating!)
+    const rejected = reasons.length > 0;
+    const isHighPriority = !rejected && milan.total >= 28 && dk.score >= 7 && (syn?.index || 0) >= 74 && !(milan.bhakootDosha && !bhakootCancelled);
+
+    const strengths = [];
+    if (!rejected) {
+      strengths.push({ en: `${milan.total}/36 Ashtakoota Gunas`, te: `${milan.total}/36 అష్టకూట గుణాలు` });
+      strengths.push({ en: `${dk.score}/10 Dashakoota Poruthams`, te: `${dk.score}/10 దశకూట పొంతనలు` });
+      if (!dk.rajjuDosha) strengths.push({ en: 'Rajju Clear (Auspicious)', te: 'రజ్జు పొంతన శుభం' });
+      if (!kujaB?.hasDosha && !kujaG?.hasDosha) strengths.push({ en: 'No Kuja Dosha', te: 'కుజ దోషం లేదు' });
+      else if (kujaCancelled) strengths.push({ en: 'Kuja Dosha Mutually Balanced', te: 'కుజ దోషం సమన్వయం' });
+    }
+
+    return {
+      decision: rejected ? 'reject' : 'accept',
+      priority: rejected ? 'rejected' : isHighPriority ? 'high' : 'normal',
+      reasons,
+      strengths,
+      headlineEn: rejected ? 'NOT RECOMMENDED — Match Rejected'
+        : isHighPriority ? 'HIGH PRIORITY MATCH — Strongly Approved ★'
+        : 'COMPATIBLE MATCH — Approved for Marriage ✓',
+      headlineTe: rejected ? 'వివాహానికి అనుకూలం కాదు — తిరస్కరించబడింది ✕'
+        : isHighPriority ? 'అత్యుత్తమ శుభ పొంతన — వివాహానికి అత్యధిక ప్రాధాన్యత ★'
+        : 'వివాహానికి అనుకూలం — శుభ పొంతన ఆమోదించబడింది ✓',
+      summaryEn: rejected
+        ? `Based strictly on classical Vedic & South Indian Porutham rules, this match fails ${reasons.length} critical compatibility check${reasons.length > 1 ? 's' : ''}. We do not recommend proceeding without an independent review by a senior family purohit.`
+        : isHighPriority
+          ? 'Both horoscopes align powerfully across Ashtakoota, Dashakoota, Rajju, and Kuja balance. Reserve auspicious Engagement & Marriage dates and event bookings early — peak dates fill fast!'
+          : 'No critical disqualifiers found. Review the recommended auspicious Engagement & Marriage dates below and confirm final Lagnam with your family purohit.',
+      summaryTe: rejected
+        ? `శాస్త్రీయ వేద & దక్షిణ భారత పొంతన నియమాల ప్రకారం ఈ జత ${reasons.length} ముఖ్యమైన పరీక్షల్లో విఫలమైంది. అనుభవజ్ఞులైన సీనియర్ పురోహితుల ప్రత్యక్ష పరిశీలన లేకుండా ముందుకు వెళ్ళడం సూచించబడదు.`
+        : isHighPriority
+          ? 'అష్టకూట, దశకూట, రజ్జు మరియు కుజ సమన్వయం అన్నీ అత్యుత్తమంగా ఉన్నాయి! శుభ ముహూర్తాలలో వివాహాలు ఎక్కువగా ఉంటాయి కాబట్టి వేదిక, టెంట్లు & క్యాటరింగ్ ముందే బుక్ చేసుకోండి.'
+          : 'ప్రధాన తిరస్కరణ దోషాలు ఏవీ లేవు. దిగువ సూచించిన నిశ్చితార్థం & వివాహ శుభ తేదీలను పరిశీలించి మీ పురోహితులతో తుది లగ్నం ఖరారు చేయండి.'
+    };
+  };
+
+  // =========================================================================
+  // #11 Live Dual-Partner Engagement & Marriage Muhurtham Scanner (180 days)
+  // =========================================================================
+  const WEDDING_NAK_SET = new Set([3, 4, 9, 11, 12, 14, 16, 18, 20, 25, 26]); // Rohini, Mrigashira, Magha, U.Phalguni, Hasta, Swati, Anuradha, Moola, U.Ashadha, U.Bhadra, Revati
+  const ENG_NAK_SET = new Set([0, 3, 4, 6, 7, 11, 12, 14, 16, 20, 21, 22, 25, 26]);
+  const AVOID_TITHI = new Set([3, 7, 8, 13, 14, 18, 22, 23, 28, 29]); // 4th/8th/9th/14th/Amavasya/Pournami strict filter
+  const SHUBHA_MASAM_WED = new Set(['Magha', 'Phalguna', 'Chaitra', 'Vaisakha', 'Jyeshtha', 'Sravana', 'Margasira']);
+  const GOOD_TARA_SET = new Set([2, 4, 6, 8, 9]);
+  const WD_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const WD_TE = ['ఆదివారం', 'సోమవారం', 'మంగళవారం', 'బుధవారం', 'గురువారం', 'శుక్రవారం', 'శనివారం'];
+  const MON_EN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const MON_TE = ['జన','ఫిబ్ర','మార్చి','ఏప్రి','మే','జూన్','జూలై','ఆగ','సెప్టె','అక్టో','నవం','డిసె'];
+
+  const parseClockRange = (str) => {
+    const m = String(str || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)\s*[–-]\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i);
+    if (!m) return null;
+    const toMin = (hh, mm, ap) => {
+      let h = Number(hh) % 12;
+      if (ap.toUpperCase() === 'PM') h += 12;
+      return h * 60 + Number(mm);
+    };
+    return [toMin(m[1], m[2], m[3]), toMin(m[4], m[5], m[6])];
+  };
+  const overlaps = (a, b) => a && b && a[0] < b[1] && b[0] < a[1];
+
+  const pickGoodHoraWindow = (hora, dayInfo, isMarriage) => {
+    const rahu = parseClockRange(dayInfo.rh);
+    const yama = parseClockRange(dayInfo.ym);
+    const list = (hora?.day || []).filter((h) => {
+      const hr = [h.startMins, h.endMins];
+      if (overlaps(hr, rahu) || overlaps(hr, yama)) return false;
+      if (isMarriage) return h.startMins >= 420 && h.startMins <= 690 && h.quality === 'good'; // 7:00 AM – 11:30 AM
+      return h.startMins >= 510 && h.startMins <= 990 && h.quality === 'good'; // 8:30 AM – 4:30 PM
+    });
+    if (list.length) return list[0].range;
+    const fallback = (hora?.day || []).find((h) => !overlaps([h.startMins, h.endMins], rahu) && !overlaps([h.startMins, h.endMins], yama));
+    return fallback ? fallback.range : (isMarriage ? '8:30 AM – 10:15 AM' : '10:00 AM – 11:30 AM');
+  };
+
+  const findCoupleMuhurthams = (engine, brideRashi, brideNak, groomRashi, groomNak, startDate, loc) => {
+    if (!engine) return { engagement: [], marriage: [], highPriority: [], peakCount: 0 };
+    const start = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 3);
+    const engStrict = [], wedStrict = [];
+    const engFlex = [], wedFlex = [];
+
+    for (let i = 0; i < 365; i += 1) {
+      const dObj = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const y = dObj.getFullYear(), m = dObj.getMonth() + 1, d = dObj.getDate();
+      const wd = dObj.getDay();
+      if (wd === 2 || wd === 6) continue; // Avoid Tue & Sat for Telugu weddings/engagements
+
+      const dayInfo = engine.computeDay(y, m, d, loc);
+      if (AVOID_TITHI.has(dayInfo.ti)) continue;
+
+      const mom = engine.computeMoment(y, m, d, 9, 0, loc);
+      const dayNak = dayInfo.ni;
+      const dayMoonR = mom.moonRashiIdx;
+
+      const tB = (((dayNak - brideNak + 27) % 27) % 9) + 1;
+      const tG = (((dayNak - groomNak + 27) % 27) % 9) + 1;
+      const taraStrict = GOOD_TARA_SET.has(tB) && GOOD_TARA_SET.has(tG);
+      const taraFlex = (tB !== 3 && tB !== 5 && tB !== 7) && (tG !== 3 && tG !== 5 && tG !== 7);
+      if (!taraFlex) continue;
+
+      const cB = norm12(dayMoonR - brideRashi) + 1;
+      const cG = norm12(dayMoonR - groomRashi) + 1;
+      if (cB === 8 || cG === 8) continue; // Never allow Ashtama Chandra!
+      const chandraStrict = cB !== 12 && cG !== 12;
+
+      const goodDay = [1, 3, 4, 5].includes(wd); // Mon, Wed, Thu, Fri
+      const shuklaBonus = dayInfo.pk === 'Shukla' ? 2 : 0;
+      const chandraBonus = ([1, 3, 6, 7, 10, 11].includes(cB) ? 1 : 0) + ([1, 3, 6, 7, 10, 11].includes(cG) ? 1 : 0);
+      const masamBonus = SHUBHA_MASAM_WED.has(dayInfo.ms) ? 2 : 0;
+      const key = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const labelEn = `${d} ${MON_EN[m - 1]} ${y} (${WD_EN[wd]})`;
+      const labelTe = `${d} ${MON_TE[m - 1]} ${y} (${WD_TE[wd]})`;
+      const isStrict = taraStrict && chandraStrict;
+
+      if (ENG_NAK_SET.has(dayNak) && i <= 210) {
+        const score = (isStrict ? 4 : 2) + (goodDay ? 2 : 0) + shuklaBonus + chandraBonus;
+        const entry = { key, dateMs: dObj.getTime(), y, m, d, wd, labelEn, labelTe, dayInfo, score, isHigh: isStrict && score >= 9, peakDemand: [0, 3, 4, 5].includes(wd) && dayInfo.pk === 'Shukla' };
+        if (isStrict) engStrict.push(entry); else engFlex.push(entry);
+      }
+      if (WEDDING_NAK_SET.has(dayNak) && i >= 14) {
+        const score = (isStrict ? 4 : 2) + (goodDay ? 2 : 0) + shuklaBonus + chandraBonus + masamBonus;
+        const entry = { key, dateMs: dObj.getTime(), y, m, d, wd, labelEn, labelTe, dayInfo, score, isHigh: isStrict && score >= 10, peakDemand: masamBonus > 0 && [0, 3, 4, 5].includes(wd) };
+        if (isStrict) wedStrict.push(entry); else wedFlex.push(entry);
+      }
+    }
+
+    const engPool = engStrict.length >= 3 ? engStrict : [...engStrict, ...engFlex];
+    const wedPool = wedStrict.length >= 4 ? wedStrict : [...wedStrict, ...wedFlex];
+
+    const enrich = (item, isMarriage) => {
+      const hora = engine.computeHora(item.y, item.m, item.d, loc);
+      return {
+        key: item.key,
+        dateMs: item.dateMs,
+        labelEn: item.labelEn,
+        labelTe: item.labelTe,
+        tithiEn: `${item.dayInfo.pk} ${item.dayInfo.t}`,
+        tithiTe: `${item.dayInfo.pkt} ${item.dayInfo.tt}`,
+        nakEn: item.dayInfo.n,
+        nakTe: item.dayInfo.nt,
+        masamEn: item.dayInfo.ms,
+        masamTe: item.dayInfo.mst,
+        timeWindow: pickGoodHoraWindow(hora, item.dayInfo, isMarriage),
+        rahuEn: item.dayInfo.rh,
+        rahuTe: item.dayInfo.rhTe,
+        score: item.score,
+        isHigh: item.isHigh,
+        peakDemand: item.peakDemand,
+        kind: isMarriage ? 'marriage' : 'engagement'
+      };
+    };
+
+    const engagement = engPool.sort((a, b) => (b.score - a.score) || (a.dateMs - b.dateMs)).slice(0, 4).sort((a, b) => a.dateMs - b.dateMs).map((x) => enrich(x, false));
+    const minWedMs = engagement[0] ? engagement[0].dateMs + 14 * 86400000 : start.getTime();
+    const marriageFiltered = wedPool.filter((x) => x.dateMs >= minWedMs);
+    const marriage = (marriageFiltered.length >= 3 ? marriageFiltered : wedPool)
+      .sort((a, b) => (b.score - a.score) || (a.dateMs - b.dateMs))
+      .slice(0, 5)
+      .sort((a, b) => a.dateMs - b.dateMs)
+      .map((x) => enrich(x, true));
+
+    const highPriority = [...marriage.filter((x) => x.isHigh), ...engagement.filter((x) => x.isHigh)]
+      .sort((a, b) => (b.score - a.score) || (a.dateMs - b.dateMs))
+      .slice(0, 3);
+    if (!highPriority.length && marriage[0]) highPriority.push({ ...marriage[0], isHigh: true });
+
+    return {
+      engagement,
+      marriage,
+      highPriority,
+      peakCount: wedPool.filter((x) => x.peakDemand).length + engPool.filter((x) => x.peakDemand).length
+    };
+  };
+
   window.HUSSAIN_VEDIC_ENGINE = {
     VIM_ORDER,
     PLANET_PROFILE,
@@ -1558,6 +1776,8 @@
     evalCoupleCharts,
     evalMatchCancellations,
     evalMatchRemedies,
+    evaluateMatchDecision,
+    findCoupleMuhurthams,
     calcNameNumber,
     getPeriodPhalalu,
     detectYogas,
