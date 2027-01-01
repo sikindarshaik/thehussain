@@ -1,0 +1,15 @@
+# Redirect legacy root image paths to the images directory
+/apple-touch-icon.png   /images/apple-touch-icon.png   301
+/banana-leaf-feast.webp /images/banana-leaf-feast.webp 301
+/catering-banquet.webp  /images/catering-banquet.webp  301
+/favicon.png            /images/favicon.png            301
+/favicon.ico            /images/favicon.png            301
+/festive-desserts.webp  /images/festive-desserts.webp  301
+/hospitality-line.webp  /images/hospitality-line.webp  301
+/logo-emblem.png        /images/logo-emblem.png        301
+/logo-emblem.webp       /images/logo-emblem.webp       301
+/party-gala.webp        /images/party-gala.webp        301
+/shamiana-tent.webp     /images/shamiana-tent.webp     301
+/signature-biryani.webp /images/signature-biryani.webp 301
+/south-indian-mandap.webp /images/south-indian-mandap.webp 301
+/wedding-stage.webp     /images/wedding-stage.webp     301
