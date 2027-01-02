@@ -179,6 +179,16 @@
       cal_sub: 'Explore marriage muhurthams, gruhapravesam dates & Andhra festivals for any year — tap any date for full daily Panchangam & booking.',
       ft_quick: 'Quick Links', ft_services: 'Our Services', ft_contact: 'Contact Us',
       ft_tagline: 'South Indian & Andhra hospitality for life’s special occasions.',
+      est_label: 'Quick Planning Tool',
+      est_title: 'Event & Catering <em>Budget Estimator</em>',
+      est_sub: 'Get an instant indicative estimate for Andhra weddings, receptions & family functions — share directly with Subhani & Shannu on WhatsApp.',
+      est_guests: 'Guest Count', est_menu: 'Catering Menu',
+      est_veg: 'Andhra Leaf Veg', est_nonveg: 'Veg + Non-Veg', est_grand: 'Grand Multi-Cuisine',
+      est_setup: 'Tents, Stage & Event Management',
+      est_cateronly: 'Catering Only', est_std: 'Tents & Shamiana', est_full: 'Full Mandap & Stage',
+      est_total_lbl: 'Indicative Budget Range', est_wa: 'Send Estimate on WhatsApp',
+      est_fill: 'Use in Booking Form ↓',
+      est_note: '*Indicative range only — final pricing depends on exact dishes, season & venue location in Andhra Pradesh.',
       astro_label: 'Vedic Jyotishyam',
       astro_strip: 'Daily Rasi Phalalu <span>•</span> Janma Nakshatra Finder <span>•</span> 36-Guna Marriage Matching',
       astro_title: 'South Indian <em>Astrology</em> Guide',
@@ -267,6 +277,16 @@
       cal_sub: 'ఏ సంవత్సరానికైనా వివాహ ముహూర్తాలు, గృహప్రవేశ తేదీలు & ఆంధ్ర పండుగలను చూడండి — పూర్తి పంచాంగం కోసం తేదీపై క్లిక్ చేయండి.',
       ft_quick: 'ముఖ్య లింకులు', ft_services: 'మా సేవలు', ft_contact: 'సంప్రదించండి',
       ft_tagline: 'జీవితంలోని శుభ సందర్భాలకు దక్షిణ భారత & ఆంధ్ర ఆతిథ్యం.',
+      est_label: 'సులభ ప్లానింగ్ సాధనం',
+      est_title: 'ఈవెంట్ & క్యాటరింగ్ <em>బడ్జెట్ అంచనా</em>',
+      est_sub: 'వివాహాలు, రిసెప్షన్ & కుటుంబ వేడుకలకు తక్షణ బడ్జెట్ అంచనా — నేరుగా సుభాని & షన్నుకు వాట్సాప్‌లో పంపండి.',
+      est_guests: 'అతిథుల సంఖ్య', est_menu: 'క్యాటరింగ్ మెనూ',
+      est_veg: 'ఆంధ్ర విస్తరి (వెజ్)', est_nonveg: 'వెజ్ + నాన్-వెజ్', est_grand: 'గ్రాండ్ మల్టీ-క్యుజిన్',
+      est_setup: 'టెంట్లు, స్టేజ్ & ఈవెంట్ మేనేజ్‌మెంట్',
+      est_cateronly: 'క్యాటరింగ్ మాత్రమే', est_std: 'టెంట్లు & షామియానా', est_full: 'పూర్తి మండపం & స్టేజ్',
+      est_total_lbl: 'అంచనా బడ్జెట్ పరిధి', est_wa: 'వాట్సాప్‌లో అంచనా పంపండి',
+      est_fill: 'బుకింగ్ ఫారమ్‌లో నింపండి ↓',
+      est_note: '*ఇది సూచిక అంచనా మాత్రమే — తుది ధర వంటకాలు, సీజన్ & ప్రదేశాన్ని బట్టి మారుతుంది.',
       astro_label: 'వేద జ్యోతిష్యం',
       astro_strip: 'రోజువారీ రాశి ఫలాలు <span>•</span> జన్మ నక్షత్ర శోధన <span>•</span> 36 గుణాల వివాహ పొంతన',
       astro_title: 'దక్షిణ భారత <em>జ్యోతిష్య</em> మార్గదర్శి',
@@ -342,6 +362,76 @@
     if (preType && eventSelect) eventSelect.value = preType;
     if (preNote && msgField) msgField.value = preNote;
   } catch { /* ignore */ }
+
+  // Interactive Wedding & Event Budget Estimator
+  const estGuests = document.getElementById('estGuests');
+  if (estGuests) {
+    const estGuestOut = document.getElementById('estGuestOut');
+    const estTotalRange = document.getElementById('estTotalRange');
+    const estBreakdown = document.getElementById('estBreakdown');
+    const estWaBtn = document.getElementById('estWaBtn');
+    const estFillBtn = document.getElementById('estFillFormBtn');
+    let menuKey = 'veg', rateLo = 260, rateHi = 360, menuLabel = 'Andhra Leaf Veg';
+    let flatLo = 65000, flatHi = 140000, setupLabel = 'Tents & Shamiana';
+
+    const fmtINR = (n) => {
+      if (n >= 100000) return `₹${(n / 100000).toFixed(2)}L`;
+      if (n >= 1000) return `₹${Math.round(n / 1000)}k`;
+      return `₹${n}`;
+    };
+    const updateEst = () => {
+      const g = Number(estGuests.value) || 500;
+      const totLo = g * rateLo + flatLo;
+      const totHi = g * rateHi + flatHi;
+      if (estGuestOut) estGuestOut.textContent = g.toLocaleString('en-IN');
+      if (estTotalRange) estTotalRange.textContent = `${fmtINR(totLo)} – ${fmtINR(totHi)}`;
+      const summary = `${g.toLocaleString('en-IN')} guests · ${menuLabel} + ${setupLabel}`;
+      if (estBreakdown) estBreakdown.textContent = summary;
+      const brand = (window.HUSSAIN_ACTIVE_CONFIG || window.HUSSAIN_SITE_DATA || {}).brand || {};
+      const digits = brand.owner1Digits || '919642425999';
+      const txt = [
+        'Namaskaram! Event Budget Estimate (*The Hussain*):',
+        `*Guests:* ${g.toLocaleString('en-IN')}`,
+        `*Menu:* ${menuLabel} (₹${rateLo}–${rateHi}/plate)`,
+        `*Setup:* ${setupLabel}`,
+        `*Estimated Range:* ${fmtINR(totLo)} – ${fmtINR(totHi)}`,
+        '',
+        'Please share final quote & date availability!'
+      ].join('\n');
+      if (estWaBtn) estWaBtn.href = `https://wa.me/${encodeURIComponent(digits)}?text=${encodeURIComponent(txt)}`;
+    };
+
+    estGuests.addEventListener('input', updateEst);
+    document.querySelectorAll('[data-est-menu]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-est-menu]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        menuKey = btn.dataset.estMenu;
+        rateLo = Number(btn.dataset.rateLo) || 260;
+        rateHi = Number(btn.dataset.rateHi) || 360;
+        menuLabel = btn.querySelector('b')?.textContent || menuKey;
+        updateEst();
+      });
+    });
+    document.querySelectorAll('[data-est-setup]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-est-setup]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        flatLo = Number(btn.dataset.flatLo) || 0;
+        flatHi = Number(btn.dataset.flatHi) || 0;
+        setupLabel = btn.querySelector('b')?.textContent || 'Setup';
+        updateEst();
+      });
+    });
+    estFillBtn?.addEventListener('click', () => {
+      const g = Number(estGuests.value) || 500;
+      if (msgField) {
+        msgField.value = `Estimated for ${g} guests | Menu: ${menuLabel} | Setup: ${setupLabel} | Range: ${estTotalRange?.textContent || ''}`;
+      }
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    });
+    updateEst();
+  }
 
   const yearEl = document.getElementById('d2Year');
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());

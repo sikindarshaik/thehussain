@@ -79,6 +79,9 @@
       verdictGood: 'Very Good Match — Recommended',
       verdictMid: 'Moderate Match — Consult Purohit',
       verdictLow: 'Low Score — Consult Family Purohit',
+      vhReject: 'NOT RECOMMENDED — Match Rejected',
+      vhHigh: 'HIGH PRIORITY MATCH — Strongly Approved ★',
+      vhOk: 'COMPATIBLE MATCH — Approved for Marriage ✓',
       nadiWarn: 'Nadi Dosha detected (same Nadi). Traditional texts advise consulting a qualified purohit regarding cancellation/remedies.',
       bhakootWarn: 'Bhakoot Dosha (2-12 / 6-8 / 5-9 relationship). Please review full Kundali with a purohit.',
       ganaWarn: 'Gana mismatch noted. Consider full horoscope balance with a family pandit.',
@@ -159,6 +162,9 @@
       verdictGood: 'మంచి పొంతన — అనుకూలం',
       verdictMid: 'మధ్యమ పొంతన — పురోహితులను సంప్రదించండి',
       verdictLow: 'తక్కువ స్కోర్ — పండితులను సంప్రదించండి',
+      vhReject: 'వివాహానికి అనుకూలం కాదు — తిరస్కరించబడింది ✕',
+      vhHigh: 'అత్యుత్తమ శుభ పొంతన — అత్యధిక ప్రాధాన్యత ★',
+      vhOk: 'వివాహానికి అనుకూలం — శుభ పొంతన ✓',
       nadiWarn: 'నాడి దోషం గుర్తించబడింది (ఒకే నాడి). దయచేసి కుటుంబ పురోహితులను సంప్రదించి పూర్తి జాతకం పరిశీలించండి.',
       bhakootWarn: 'భకూట దోషం సూచన ఉంది. పూర్తి కుండలి పరిశీలన కోసం పండితులను కలవండి.',
       ganaWarn: 'గణ వ్యత్యాసం ఉంది. పూర్తి జాతక బలాన్ని పరిశీలించండి.',
@@ -239,6 +245,9 @@
       verdictGood: 'अच्छा मिलान — अनुकूल',
       verdictMid: 'मध्यम मिलान — पंडित जी से मिलें',
       verdictLow: 'कम स्कोर — पुरोहित से परामर्श करें',
+      vhReject: 'विवाह के लिए अनुपयुक्त — अस्वीकृत ✕',
+      vhHigh: 'उच्च प्राथमिकता मिलान — अत्यधिक शुभ ★',
+      vhOk: 'अनुकूल मिलान — विवाह के लिए उपयुक्त ✓',
       nadiWarn: 'नाड़ी दोष का संकेत है। कृपया योग्य पुरोहित से पूर्ण कुंडली की जांच कराएं।',
       bhakootWarn: 'भकूट दोष का संकेत है। पूर्ण कुंडली मिलान के लिए पंडित जी से परामर्श करें।',
       ganaWarn: 'गण अंतर है। पारिवारिक पंडित से समग्र संतुलन देखें।',
@@ -319,6 +328,9 @@
       verdictGood: 'நல்ல பொருத்தம் — ஏற்றது',
       verdictMid: 'நடுத்தர பொருத்தம் — ஜோதிடரை அணுகவும்',
       verdictLow: 'குறைந்த மதிப்பெண் — குலப் புரோகிதரை அணுகவும்',
+      vhReject: 'திருமணத்திற்கு பொருத்தம் இல்லை — நிராகரிக்கப்பட்டது ✕',
+      vhHigh: 'அதிமுக்கிய சுப பொருத்தம் — மிகச் சிறந்தது ★',
+      vhOk: 'திருமணத்திற்கு ஏற்ற பொருத்தம் — அங்கீகரிக்கப்பட்டது ✓',
       nadiWarn: 'நாடி தோஷம் உள்ளது. முழு ஜாதக ஆய்விற்கு தகுந்த ஜோதிடரை அணுகவும்.',
       bhakootWarn: 'பகூட தோஷம் குறிப்பு உள்ளது. குடும்ப ஜோதிடரிடம் கலந்தாலோசிக்கவும்.',
       ganaWarn: 'கண வேறுபாடு உள்ளது. முழு ஜாதகத்தை சரிபார்க்கவும்.',
@@ -399,6 +411,9 @@
       verdictGood: 'ಉತ್ತಮ ಹೊಂದಾಣಿಕೆ — ಸೂಕ್ತ',
       verdictMid: 'ಮಧ್ಯಮ ಹೊಂದಾಣಿಕೆ — ಪುರೋಹಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ',
       verdictLow: 'ಕಡಿಮೆ ಅಂಕ — ಪಂಡಿತರನ್ನು ಸಂಪರ್ಕಿಸಿ',
+      vhReject: 'ವಿವಾಹಕ್ಕೆ ಸೂಕ್ತವಲ್ಲ — ತಿರಸ್ಕರಿಸಲಾಗಿದೆ ✕',
+      vhHigh: 'ಅತ್ಯುತ್ತಮ ಆದ್ಯತಾ ಹೊಂದಾಣಿಕೆ — ಶುಭಪ್ರದ ★',
+      vhOk: 'ವಿವಾಹಕ್ಕೆ ಅನುಕೂಲ — ಶುಭ ಹೊಂದಾಣಿಕೆ ✓',
       nadiWarn: 'ನಾಡಿ ದೋಷದ ಸೂಚನೆ ಇದೆ. ದಯವಿಟ್ಟು ಪುರೋಹಿತರಿಂದ ಪೂರ್ಣ ಜಾತಕ ಪರಿಶೀಲಿಸಿ.',
       bhakootWarn: 'ಭಕೂಟ ದೋಷದ ಸೂಚನೆ ಇದೆ. ಪಂಡಿತರ ಸಲಹೆ ಪಡೆಯಿರಿ.',
       ganaWarn: 'ಗಣ ವ್ಯತ್ಯಾಸವಿದೆ. ಪೂರ್ಣ ಜಾತಕ ಬಲ ಪರಿಶೀಲಿಸಿ.',
@@ -479,6 +494,9 @@
       verdictGood: 'നല്ല പൊരുത്തം — അനുകൂലം',
       verdictMid: 'മധ്യമ പൊരുത്തം — ജോത്സ്യനെ കാണുക',
       verdictLow: 'കുറഞ്ഞ സ്കോർ — പണ്ഡിതനെ കാണുക',
+      vhReject: 'വിവാഹത്തിന് അനുയോജ്യമല്ല — നിരസിച്ചു ✕',
+      vhHigh: 'ഉയർന്ന മുൻഗണനാ പൊരുത്തം — അത്യുത്തമം ★',
+      vhOk: 'അനുകൂല പൊരുത്തം — വിവാഹത്തിന് ശുഭം ✓',
       nadiWarn: 'നാഡി ദോഷം കാണുന്നു. പൂർണ്ണ ജാതക പരിശോധനയ്ക്ക് ജോത്സ്യനെ കാണുക.',
       bhakootWarn: 'ഭകൂട ദോഷ സൂചനയുണ്ട്. പണ്ഡിതരുമായി ആലോചിക്കുക.',
       ganaWarn: 'ഗണ വ്യത്യാസമുണ്ട്. സമ്പൂർണ്ണ ജാതകം പരിശോധിക്കുക.',
@@ -813,6 +831,7 @@
     let kandayaYear = '2026-27'; // '2026-27' (Sri Parabhava) | '2027-28' (Sri Plavanga)
     let chartStyle = 'south'; // 'north' | 'south' | 'east'
     let lastMatchDownload = null; // { filename, html } cached when match is accepted
+    let testPelliName = ''; // Interactive calling-name / Pelli Peru tester input
 
     // #8 Saved Family Profiles (localStorage)
     const SAVED_PROFILES_KEY = 'thehussain_saved_charts_v1';
@@ -2322,7 +2341,7 @@
                       ? (lang === 'te' ? '★ అత్యధిక ప్రాధాన్యత పొంతన' : '★ HIGH PRIORITY MATCH')
                       : (lang === 'te' ? '✓ అనుకూల పొంతన' : '✓ COMPATIBLE MATCH')}
                 </span>
-                <h3>${lang === 'te' ? decisionObj.headlineTe : decisionObj.headlineEn}</h3>
+                <h3>${decisionObj.priority === 'rejected' ? (ui.vhReject || decisionObj.headlineEn) : decisionObj.priority === 'high' ? (ui.vhHigh || decisionObj.headlineEn) : (ui.vhOk || decisionObj.headlineEn)}</h3>
               </div>
               <div class="verdict-score-pill">
                 <strong>${m.total}/36</strong>
@@ -2778,6 +2797,27 @@
                     </div>
                   </div>
                   <p class="name-harmony-note">${lang === 'te' ? ng.adviceTe : ng.adviceEn}</p>
+                  <div class="pelli-tester no-print">
+                    <label>
+                      <span>${lang === 'te' ? 'కొత్త పిలుపు పేరు / స్పెల్లింగ్ పరీక్షించండి (తెలుగు లేదా ఇంగ్లీష్):' : 'Try Alternate Spelling / Pelli Peru (English or Telugu):'}</span>
+                      <div class="pelli-tester__row">
+                        <input type="text" id="pelliNameInput" class="astro-input" placeholder="${lang === 'te' ? 'ఉదా: శ్రీలక్ష్మి లేదా Srilakshmi' : 'e.g. Srilakshmi or శ్రీలక్ష్మి'}" value="${testPelliName.replace(/"/g, '&quot;')}" maxlength="32">
+                        <button type="button" id="pelliTestBtn" class="btn btn--outline saved-btn">${lang === 'te' ? 'పరీక్షించండి' : 'Check'}</button>
+                      </div>
+                    </label>
+                    ${(() => {
+                      if (!testPelliName.trim() || !ve?.calcNameNumber) return '';
+                      const tn = ve.calcNameNumber(testPelliName);
+                      if (!tn.valid) return '';
+                      const pl = ve.NAME_PLANET?.[tn.root] || ['—', '—'];
+                      const refRoot = ng.groomNum.valid ? ng.groomNum.root : (ng.brideNum.valid ? ng.brideNum.root : 0);
+                      const isFr = refRoot ? (tn.root === refRoot || (ve.NAME_FRIENDS?.[refRoot] || []).includes(tn.root)) : true;
+                      return `<div class="pelli-tester__res ${isFr ? 'is-ok' : 'is-warn'}">
+                        <strong>${testPelliName} → ${tn.root} (${lang === 'te' ? pl[1] : pl[0]})</strong>
+                        <span>${isFr ? (lang === 'te' ? '✓ అనుకూల సంఖ్య — శుభం!' : '✓ Friendly Match — Harmonious!') : (lang === 'te' ? `కొంచెం మార్పు ప్రయత్నించండి (${ng.targetLabelTe})` : `Try tweaking spelling toward ${ng.targetLabelEn}`)}</span>
+                      </div>`;
+                    })()}
+                  </div>
                 </div>
 
                 <!-- Recommended Andhra / South Indian Temples -->
@@ -3213,6 +3253,16 @@
           triggerMatchPrint();
         }
       };
+      mount.querySelector('#pelliTestBtn')?.addEventListener('click', () => {
+        testPelliName = mount.querySelector('#pelliNameInput')?.value || '';
+        render();
+      });
+      mount.querySelector('#pelliNameInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          testPelliName = e.target.value || '';
+          render();
+        }
+      });
       mount.querySelector('#printMatchReportBtn')?.addEventListener('click', triggerMatchPrint);
       mount.querySelector('#printMatchTopBtn')?.addEventListener('click', triggerMatchPrint);
       mount.querySelector('#downloadVivahaBtn')?.addEventListener('click', triggerMatchDownload);

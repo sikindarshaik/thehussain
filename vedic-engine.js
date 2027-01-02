@@ -1350,8 +1350,24 @@
     4: ['Rahu', 'రాహువు'], 5: ['Mercury', 'బుధుడు'], 6: ['Venus', 'శుక్రుడు'],
     7: ['Ketu', 'కేతువు'], 8: ['Saturn', 'శని'], 9: ['Mars', 'కుజుడు']
   };
+  // Transliterate Telugu script to phonetic Latin for Chaldean Name Numerology
+  const TE_CHAR_MAP = {
+    'అ':'A','ఆ':'AA','ఇ':'I','ఈ':'EE','ఉ':'U','ఊ':'OO','ఋ':'RU','ఎ':'E','ఏ':'AE','ఐ':'AI','ఒ':'O','ఓ':'OO','ఔ':'AU',
+    'ా':'A','ి':'I','ీ':'EE','ు':'U','ూ':'OO','ృ':'RU','ె':'E','ే':'AE','ై':'AI','ొ':'O','ో':'OO','ౌ':'AU','ం':'M','ః':'H','్':'',
+    'క':'K','ఖ':'KH','గ':'G','ఘ':'GH','ఙ':'N','చ':'CH','ఛ':'CH','జ':'J','ఝ':'JH','ఞ':'N',
+    'ట':'T','ఠ':'TH','డ':'D','ఢ':'DH','ణ':'N','త':'T','థ':'TH','ద':'D','ధ':'DH','న':'N',
+    'ప':'P','ఫ':'PH','బ':'B','భ':'BH','మ':'M','య':'Y','ర':'R','ల':'L','ళ':'L','వ':'V','శ':'SH','ష':'SH','స':'S','హ':'H','క్ష':'KSH'
+  };
+  const translitTelugu = (str) => {
+    let out = '';
+    for (const ch of String(str || '')) {
+      out += Object.prototype.hasOwnProperty.call(TE_CHAR_MAP, ch) ? TE_CHAR_MAP[ch] : ch;
+    }
+    return out;
+  };
   const calcNameNumber = (rawName) => {
-    const clean = String(rawName || '').toUpperCase().replace(/[^A-Z]/g, '');
+    const phon = translitTelugu(rawName);
+    const clean = String(phon || '').toUpperCase().replace(/[^A-Z]/g, '');
     if (!clean) return { raw: 0, root: 0, valid: false };
     let sum = 0;
     for (const ch of clean) sum += NAME_NUM_MAP[ch] || 0;
@@ -1779,6 +1795,8 @@
     evaluateMatchDecision,
     findCoupleMuhurthams,
     calcNameNumber,
+    NAME_FRIENDS,
+    NAME_PLANET,
     getPeriodPhalalu,
     detectYogas,
     detectDoshas,

@@ -6949,3 +6949,106 @@ button.ve-dasha-row.is-picked {
     display: block !important;
   }
 }
+
+/* Interactive Wedding & Event Budget Estimator */
+.est-card {
+  background: linear-gradient(135deg, #fffdf8, #fdf5e4);
+  border: 2px solid #d4a44d;
+  border-radius: 20px;
+  padding: 1.6rem 1.8rem;
+  box-shadow: 0 12px 30px rgba(88, 16, 32, 0.08);
+}
+.est-head { text-align: center; max-width: 680px; margin: 0 auto 1.35rem; }
+.est-head h2 { margin: 0.35rem 0 0.4rem; }
+.est-head p { margin: 0; color: #5b4636; font-size: 0.92rem; }
+.est-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 1.4rem;
+  align-items: stretch;
+}
+.est-controls { display: grid; gap: 1rem; }
+.est-field { display: grid; gap: 0.45rem; }
+.est-field strong { color: #581020; font-size: 0.9rem; }
+.est-field__top { display: flex; justify-content: space-between; align-items: center; }
+.est-field__top output {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #581020;
+  background: #fef3c7;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid #d97706;
+}
+.est-slider { width: 100%; accent-color: #6b1428; cursor: pointer; }
+.est-ticks { display: flex; justify-content: space-between; font-size: 0.72rem; color: #78614d; }
+.est-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.est-opt {
+  text-align: left;
+  padding: 0.62rem 0.7rem;
+  border-radius: 12px;
+  border: 1.5px solid #dec79b;
+  background: #fff;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+.est-opt b { display: block; font-size: 0.82rem; color: #581020; }
+.est-opt small { display: block; font-size: 0.72rem; color: #6b5344; margin-top: 0.12rem; }
+.est-opt.is-active {
+  background: linear-gradient(135deg, #581020, #7f1d1d);
+  border-color: #581020;
+}
+.est-opt.is-active b, .est-opt.is-active small { color: #fef3c7; }
+.est-result {
+  background: linear-gradient(135deg, #073822, #0d5233);
+  color: #fef3c7;
+  border-radius: 16px;
+  padding: 1.35rem 1.25rem;
+  display: grid;
+  align-content: center;
+  gap: 0.55rem;
+  text-align: center;
+  border: 2px solid #d4a44d;
+}
+.est-result > small:first-child { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fde68a; }
+.est-result strong { font-size: 1.9rem; line-height: 1.1; color: #fff; }
+.est-breakdown { margin: 0; font-size: 0.84rem; color: #d1fae5; }
+.est-actions { display: grid; gap: 0.55rem; margin-top: 0.45rem; }
+.est-note { font-size: 0.71rem; color: rgba(254, 243, 199, 0.78); line-height: 1.35; }
+@media (max-width: 820px) {
+  .est-grid { grid-template-columns: 1fr; }
+  .est-card { padding: 1.2rem 1rem; }
+}
+@media (max-width: 560px) {
+  .est-opts { grid-template-columns: 1fr; }
+}
+
+/* Interactive Pelli Peru / Calling-Name Tester */
+.pelli-tester {
+  margin-top: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed #d9bc86;
+  display: grid;
+  gap: 0.45rem;
+}
+.pelli-tester label span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #581020;
+  margin-bottom: 0.3rem;
+}
+.pelli-tester__row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+.pelli-tester__row .astro-input { flex: 1 1 200px; min-height: 36px; }
+.pelli-tester__res {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.45rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.82rem;
+}
+.pelli-tester__res.is-ok { background: #ecfdf5; border: 1px solid #10b981; color: #065f46; }
+.pelli-tester__res.is-warn { background: #fef3c7; border: 1px solid #d97706; color: #92400e; }

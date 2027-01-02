@@ -14,12 +14,17 @@
   <meta property="og:description" content="Authentic Andhra &amp; South Indian catering, tents &amp; shamianas, weddings, parties and stage decoration in Mudinepalli, Andhra Pradesh.">
   <meta property="og:type" content="website">
   <meta property="og:image" content="images/south-indian-mandap.webp">
+  <meta property="og:image:alt" content="The Hussain South Indian wedding mandap and catering setup">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="The Hussain — Premium Food, Catering &amp; Event Management">
+  <meta name="twitter:description" content="Authentic Andhra &amp; South Indian catering, tents &amp; shamianas, weddings, parties and stage decoration in Mudinepalli, Andhra Pradesh.">
+  <meta name="twitter:image" content="images/south-indian-mandap.webp">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Kannada:wght@400;600;700&family=Noto+Sans+Malayalam:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20270102g">
 
   <script type="application/ld+json">
   {
@@ -405,6 +410,72 @@
       </div>
     </section>
 
+    <!-- Interactive Wedding & Event Budget Estimator -->
+    <section id="estimator" class="section section--cream" style="padding-bottom: 1.5rem;">
+      <div class="container">
+        <div class="est-card">
+          <div class="est-head">
+            <span class="section-label" data-i18n="est_label">Quick Planning Tool</span>
+            <h2 data-i18n="est_title">Event &amp; Catering <em>Budget Estimator</em></h2>
+            <p data-i18n="est_sub">Get an instant indicative estimate for Andhra weddings, receptions &amp; family functions — share directly with Subhani &amp; Shannu on WhatsApp.</p>
+          </div>
+          <div class="est-grid">
+            <div class="est-controls">
+              <label class="est-field">
+                <span class="est-field__top">
+                  <strong data-i18n="est_guests">Guest Count</strong>
+                  <output id="estGuestOut" for="estGuests">500</output>
+                </span>
+                <input type="range" id="estGuests" min="100" max="3000" step="50" value="500" class="est-slider">
+                <div class="est-ticks"><span>100</span><span>500</span><span>1,000</span><span>2,000</span><span>3,000+</span></div>
+              </label>
+
+              <div class="est-field">
+                <strong data-i18n="est_menu">Catering Menu</strong>
+                <div class="est-opts" role="radiogroup" aria-label="Catering menu">
+                  <button type="button" class="est-opt is-active" data-est-menu="veg" data-rate-lo="260" data-rate-hi="360">
+                    <b data-i18n="est_veg">Andhra Leaf Veg</b><small>₹260–360 / plate</small>
+                  </button>
+                  <button type="button" class="est-opt" data-est-menu="nonveg" data-rate-lo="420" data-rate-hi="580">
+                    <b data-i18n="est_nonveg">Veg + Non-Veg</b><small>₹420–580 / plate</small>
+                  </button>
+                  <button type="button" class="est-opt" data-est-menu="grand" data-rate-lo="600" data-rate-hi="850">
+                    <b data-i18n="est_grand">Grand Multi-Cuisine</b><small>₹600–850 / plate</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="est-field">
+                <strong data-i18n="est_setup">Tents, Stage &amp; Event Management</strong>
+                <div class="est-opts" role="radiogroup" aria-label="Event setup">
+                  <button type="button" class="est-opt" data-est-setup="catering" data-flat-lo="0" data-flat-hi="0">
+                    <b data-i18n="est_cateronly">Catering Only</b><small>No tent/stage</small>
+                  </button>
+                  <button type="button" class="est-opt is-active" data-est-setup="standard" data-flat-lo="65000" data-flat-hi="140000">
+                    <b data-i18n="est_std">Tents &amp; Shamiana</b><small>+₹65k–1.4L</small>
+                  </button>
+                  <button type="button" class="est-opt" data-est-setup="full" data-flat-lo="180000" data-flat-hi="380000">
+                    <b data-i18n="est_full">Full Mandap &amp; Stage</b><small>+₹1.8L–3.8L</small>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="est-result">
+              <small data-i18n="est_total_lbl">Indicative Budget Range</small>
+              <strong id="estTotalRange">₹1.95L – ₹3.20L</strong>
+              <p id="estBreakdown" class="est-breakdown">500 guests · Andhra Leaf Veg + Tents &amp; Shamiana</p>
+              <div class="est-actions">
+                <a id="estWaBtn" href="https://wa.me/919642425999" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp btn--full" data-i18n="est_wa">Send Estimate on WhatsApp</a>
+                <button type="button" id="estFillFormBtn" class="btn btn--gold btn--full" data-i18n="est_fill">Use in Booking Form ↓</button>
+              </div>
+              <small class="est-note" data-i18n="est_note">*Indicative range only — final pricing depends on exact dishes, season &amp; venue location in Andhra Pradesh.</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Event Gallery Carousel -->
     <section id="gallery" class="section section--cream motif-band">
       <div class="container">
@@ -738,7 +809,7 @@
   </dialog>
 
   <script src="site-data.js" defer></script>
-  <script src="main.js" defer></script>
+  <script src="main.js?v=20270102g" defer></script>
   <script src="site-apply.js" defer></script>
 </body>
 </html>
